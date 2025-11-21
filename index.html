@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PerioDental</title>
+    <link rel="icon" type="image/png" href="Image/PerioDental_transparent.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+        <symbol id="icon-users" viewBox="0 0 24 24">
+            <path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.67 0-8 1.34-8 4v2h10v-2c0-2.66-5.33-4-8-4zm8 0c-.29 0-.62.02-.97.05C16.38 15 19 16.34 19 18v2h5v-2c0-2.66-5.33-4-8-4z"/>
+        </symbol>
+        <symbol id="icon-checkup" viewBox="0 0 24 24">
+            <path d="M12 2a5 5 0 00-5 5v5a5 5 0 1010 0V7a5 5 0 00-5-5zm-1 7h2v2h2v2h-2v2h-2v-2H9v-2h2V9z"/>
+        </symbol>
+        <symbol id="icon-warning" viewBox="0 0 24 24">
+            <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+        </symbol>
+        <symbol id="icon-target" viewBox="0 0 24 24">
+            <path d="M12 2v2a8 8 0 018 8h2A10 10 0 0012 2zm0 4a6 6 0 016 6h-2a4 4 0 00-4-4V6zm0 4a2 2 0 012 2h-2v2a2 2 0 01-2-2h2zM4 12A8 8 0 0012 20v2A10 10 0 012 12h2z"/>
+        </symbol>
+        <symbol id="icon-pie" viewBox="0 0 24 24">
+            <path d="M11 2v10H1A10 10 0 0011 2zm2 0a10 10 0 019.95 9H13V2zm-1 12v8a10 10 0 01-9.95-8H12z"/>
+        </symbol>
+        <symbol id="icon-clipboard" viewBox="0 0 24 24">
+            <path d="M9 2h6v2h3a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h3V2zm0 6h6V6H9v2zm0 4h8v-2H9v2zm0 4h8v-2H9v2z"/>
+        </symbol>
+    </svg>
+    <div id="landing-page" class="page active">
+        <div class="landing-content">
+            <div class="logo-container">
+                <img src="Image/PerioDental_transparent and with text.png" alt="PerioDental Logo" class="logo">
+            </div>
+            <button id="start-btn" class="start-button">Proceed</button>
+        </div>
+    </div>
+
+    <div id="auth-page" class="page">
+        <div class="auth-content">
+            <div class="auth-header">
+                <div class="auth-title-container">
+                    <h1>Welcome Back</h1>
+                </div>
+            </div>
+            
+            <div class="auth-tab-container">
+                <button class="auth-tab-button active" onclick="openAuthTab('login-tab')">Login</button>
+                <button class="auth-tab-button" onclick="openAuthTab('signup-tab')">Sign Up</button>
+            </div>
+
+            <div id="login-tab" class="auth-tab-content active">
+                <form id="login-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="password-input-container">
+                            <input type="password" id="login-password" name="password" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('login-password', this)">
+                                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="auth-bottom-actions">
+                        <button type="submit" class="submit-button">Login</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="signup-tab" class="auth-tab-content">
+                <form id="signup-form" class="auth-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="signup-firstname">First Name</label>
+                            <input type="text" id="signup-firstname" name="firstname" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-lastname">Last Name</label>
+                            <input type="text" id="signup-lastname" name="lastname" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-clinic">Dental Clinic Name</label>
+                        <input type="text" id="signup-clinic" name="clinic" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-phone">Phone Number</label>
+                        <input type="tel" id="signup-phone" name="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email Address</label>
+                        <input type="email" id="signup-email" name="email" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <div class="password-input-container">
+                                <input type="password" id="signup-password" name="password" required minlength="8">
+                                <button type="button" class="password-toggle" onclick="togglePassword('signup-password', this)">
+                                    <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                            <small style="color: #6c757d; font-size: 12px; margin-top: 4px; display: block;">Minimum 8 characters</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-confirm-password">Confirm Password</label>
+                            <div class="password-input-container">
+                                <input type="password" id="signup-confirm-password" name="confirm_password" required minlength="8">
+                                <button type="button" class="password-toggle" onclick="togglePassword('signup-confirm-password', this)">
+                                    <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="auth-bottom-actions">
+                        <button type="submit" class="submit-button">Create Account</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="upload-page" class="page">
+        <div class="upload-content">
+            <div class="header-container">
+                <button id="back-btn" class="ap-back-btn" title="Back">&gt;</button>
+                <h1>PerioDental Analysis</h1>
+            </div>
+            
+            <div class="tab-container">
+                <button class="tab-button active" onclick="openTab('upload-tab')">Upload Image</button>
+                <button class="tab-button" onclick="openTab('camera-tab')">Open Camera</button>
+            </div>
+
+            <div id="upload-tab" class="tab-content active">
+                <div class="two-column-layout">
+                    <div class="left-card">
+                        <div class="upload-section">
+                            <div class="upload-box" onclick="document.getElementById('file-input').click()">
+                                <div class="upload-icon">📁</div>
+                                <p>Click to upload image or drag and drop</p>
+                                <input type="file" id="file-input" accept="image/*" style="display: none;">
+                            </div>
+                            
+                            <div id="preview-container" class="preview-container" style="display: none;">
+                                <div class="image-preview">
+                                    <img id="preview-image" src="" alt="Preview">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button id="analyze-btn" class="btn-primary" style="display: none;">Analyze</button>
+                            <button id="discard-upload-btn" class="btn-secondary btn-discard" style="display: none;">Discard</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="camera-tab" class="tab-content">
+                <div class="two-column-layout">
+                    <div class="left-card">
+
+                        <div class="camera-stage">
+                            <video id="camera-video" autoplay playsinline class="camera-frame" style="display: none;"></video>
+                            <div class="camera-placeholder" id="camera-placeholder" onclick="startCamera()">
+                                <div class="camera-placeholder-inner">
+                                    <div class="camera-icon">📷</div>
+                                    <p>Click to start camera</p>
+                                </div>
+                            </div>
+                            <div id="camera-preview" class="image-preview" style="display: none;">
+                                <img id="captured-image" src="" alt="Captured Image">
+                            </div>
+                        </div>
+
+                        <div class="action-buttons" id="camera-action-buttons" style="display: none;">
+                            <button id="capture-btn" class="btn-secondary">Capture</button>
+                            <button id="analyze-camera-btn" class="btn-primary" style="display: none;">Analyze</button>
+                            <button id="discard-capture-btn" class="btn-secondary btn-discard" style="display: none;">Discard</button>
+                        </div>
+
+                        <canvas id="camera-canvas" style="display: none;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="analysis-side-card" aria-hidden="true" style="display:none;">
+            <div class="results-header">
+                <h3>Analysis Results</h3>
+            </div>
+            <div id="patient-name-line" class="patient-name-line" style="display:none;">Patient Name: <span id="patient-name-text"></span></div>
+            <div class="results-content" id="side-findings-content"></div>
+            <div class="results-actions">
+                <button id="add-to-record-btn" class="btn-primary">Add to Patient Record</button>
+                <button id="periapical-analysis-btn" class="btn-secondary" style="display:none;">Periapical Analysis</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard-page" class="page">
+        <div class="dashboard-container">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-logo-container">
+                        <img src="Image/PerioDental_transparent and with text.png" alt="PerioDental Logo" class="sidebar-logo">
+                    </div>
+                </div>
+                <nav class="sidebar-nav">
+                    <ul class="nav-list">
+                        <li class="nav-item active">
+                            <a href="#" class="nav-link" onclick="showDashboardSection('overview')">
+                                <span class="nav-text">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" id="patients-nav-item">
+                            <a href="#" class="nav-link" onclick="togglePatientsMenu(event)">
+                                <span class="nav-text">Patients</span>
+                                <span class="nav-arrow">▼</span>
+                            </a>
+                            <ul class="submenu">
+                                <li><a href="#" onclick="showDashboardSection('add-patient')">➕ Add Patient</a></li>
+                                <li><a href="#" onclick="showDashboardSection('patient-list')">📄 View Patient List</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="showDashboardSection('upload-checkup')">
+                                <span class="nav-text">Quick Analysis</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="showDashboardSection('account-settings')">
+                                <span class="nav-text">Account Settings</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="showLogoutConfirm(); return false;">
+                                <span class="nav-text">Logout</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="main-content">
+                <div id="overview-section" class="dashboard-section active">
+                    <div class="dashboard-header">
+                        <h1>Dashboard Overview</h1>
+                        <button class="action-btn header-primary" onclick="showDashboardSection('upload-checkup')">Quick Analysis</button>
+                    </div>
+
+                    <div class="section-panel kpi-section">
+                        <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><svg width="24" height="24"><use href="#icon-users"/></svg></div>
+                            <div class="kpi-content">
+                                <h3>Total Patients</h3>
+                                <div class="kpi-value"></div>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><svg width="24" height="24"><use href="#icon-warning"/></svg></div>
+                            <div class="kpi-content">
+                                <h3>Periodontitis Cases</h3>
+                                <div class="kpi-value"></div>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon"><svg width="24" height="24"><use href="#icon-target"/></svg></div>
+                            <div class="kpi-content">
+                                <h3>Avg AI Confidence</h3>
+                                <div class="kpi-value"></div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+
+                    <div class="section-panel charts-section">
+                        <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Diagnosis Distribution</h3>
+                                <div class="chart-actions">
+                                    <button class="chart-btn"><svg width="16" height="16"><use href="#icon-pie"/></svg></button>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="diagnosisChart" width="400" height="350"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Your Activities</h3>
+                                <div class="chart-actions">
+                                    <button class="chart-btn"><svg width="16" height="16"><use href="#icon-clipboard"/></svg></button>
+                                </div>
+                            </div>
+                            <div class="activity-list"></div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="patients-section" class="dashboard-section">
+                    <div class="dashboard-header">
+                        <h1>Patient Management</h1>
+                    </div>
+                    <div class="patient-management-wrapper">
+                        <div class="patient-management-card">
+                            <div class="pm-card-header">Patient Management</div>
+                            <div class="pm-card-body">
+                                <button class="pm-tile add" onclick="showDashboardSection('add-patient')">
+                                    <div class="pm-icon">+</div>
+                                    <div class="pm-title">Add New Patient</div>
+                                </button>
+                                <button class="pm-tile list" onclick="showDashboardSection('patient-list')">
+                                    <div class="pm-icon">≡</div>
+                                    <div class="pm-title">View Patient List</div>
+                                </button>
+                            </div>
+                            <div class="pm-card-footer">Manage patient profiles and access records</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="add-patient-section" class="dashboard-section">
+                    <div class="add-patient-wrapper">
+                        <div class="add-patient-card">
+                            <div class="ap-card-header">
+                                <button class="ap-back-btn" title="Back" onclick="showDashboardSection('patients')">&gt;</button>
+                                <h2>Add New Patient</h2>
+                            </div>
+                            <form id="add-patient-form" class="ap-form" onsubmit="event.preventDefault(); proceedAddPatient();">
+                                <div class="ap-grid">
+                                    <div class="ap-field">
+                                        <label for="ap-firstname">First Name</label>
+                                        <input id="ap-firstname" name="first_name" type="text" required>
+                                    </div>
+                                    <div class="ap-field">
+                                        <label for="ap-lastname">Last Name</label>
+                                        <input id="ap-lastname" name="last_name" type="text" required>
+                                    </div>
+                                    <div class="ap-field">
+                                        <label for="ap-age">Age</label>
+                                        <input id="ap-age" name="age" type="number" min="0" max="150" required>
+                                    </div>
+                                    <div class="ap-field">
+                                        <label for="ap-gender">Gender</label>
+                                        <select id="ap-gender" name="gender" required>
+                                            <option value="" disabled selected>Select</option>
+                                            <option>Male</option>
+                                            <option>Female</option>
+                                            <option>Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="ap-field">
+                                        <label for="ap-dob">Date of Birth</label>
+                                        <input id="ap-dob" name="dob" type="date" required>
+                                    </div>
+                                    <div class="ap-field">
+                                        <label for="ap-current-date">Current Date</label>
+                                        <input id="ap-current-date" name="current_date" type="date" required>
+                                    </div>
+                                    <div class="ap-field">
+                                        <label for="ap-analysis-type">Analysis Type</label>
+                                        <select id="ap-analysis-type" name="analysis_type" required>
+                                            <option value="" disabled selected>Select</option>
+                                            <option value="intraoral">Intraoral</option>
+                                            <option value="periapical">Periapical</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="ap-actions">
+                                    <button type="submit" class="btn btn-primary">Proceed</button>
+                                    <button type="button" class="btn btn-secondary btn-discard" onclick="discardAddPatientForm()">Discard</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="patient-list-section" class="dashboard-section">
+                    <div class="dashboard-header">
+                        <button class="ap-back-btn" title="Back" onclick="showDashboardSection('patients')">&gt;</button>
+                        <h1 style="margin-left:auto;margin-right:auto;">Patient List</h1>
+                        <div style="width:36px;height:36px;"></div>
+                    </div>
+                    <div id="patient-table-container" class="section-panel">
+                    </div>
+                </div>
+
+                <div id="upload-checkup-section" class="dashboard-section">
+                    <div class="dashboard-header">
+                        <h1>Upload Checkup</h1>
+                    </div>
+                    <div class="upload-checkup-content">
+                        <div class="upload-checkup-card">
+                            <div class="upload-icon-large">🩺</div>
+                            <h3>Start New Analysis</h3>
+                            <p>Choose the type of X-ray analysis</p>
+                            <div class="analysis-type-buttons">
+                                <button class="action-btn large" onclick="goToAnalysis('intraoral')">
+                                    Intraoral
+                                </button>
+                                <button class="action-btn large" onclick="goToAnalysis('periapical')">
+                                    Periapical
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="periapical-analysis-section" class="dashboard-section">
+                    <div class="add-patient-wrapper">
+                        <div class="add-patient-card">
+                            <div class="ap-card-header">
+                                <button class="ap-back-btn" title="Back" onclick="showDashboardSection('overview')">&gt;</button>
+                                <h2>Add New Patient</h2>
+                            </div>
+                            <form id="periapical-patient-form" class="ap-form">
+                                <div class="ap-grid">
+                                    <div class="ap-field">
+                                        <label for="periapical-firstname">First Name</label>
+                                        <input id="periapical-firstname" name="firstname" type="text" required>
+                                    </div>
+                                    <div class="ap-field">
+                                        <label for="periapical-lastname">Last Name</label>
+                                        <input id="periapical-lastname" name="lastname" type="text" required>
+                                    </div>
+                                    <div class="ap-field">
+                                        <label for="periapical-age">Age</label>
+                                        <input id="periapical-age" name="age" type="number" min="0" max="150" required>
+                                    </div>
+                                    <div class="ap-field">
+                                        <label for="periapical-gender">Gender</label>
+                                        <select id="periapical-gender" name="gender" required>
+                                            <option value="" disabled selected>Select</option>
+                                            <option>Male</option>
+                                            <option>Female</option>
+                                            <option>Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="ap-field">
+                                        <label for="periapical-dob">Date of Birth</label>
+                                        <input id="periapical-dob" name="dob" type="date" required>
+                                    </div>
+                                    <div class="ap-field">
+                                        <label for="periapical-current-date">Current Date</label>
+                                        <input id="periapical-current-date" name="currentDate" type="date" required>
+                                    </div>
+                                </div>
+                                <div class="ap-actions">
+                                    <button type="submit" class="btn btn-primary">Proceed</button>
+                                    <button type="button" class="btn btn-secondary btn-discard" onclick="document.getElementById('periapical-patient-form').reset()">Discard</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="progress-tracking-section" class="dashboard-section">
+                    <div class="dashboard-header">
+                        <h1>Progress Tracking</h1>
+                    </div>
+                    <div class="placeholder-content">
+                        <h3>Wala pa maam next week na yan</h3>
+                        <p></p>
+                    </div>
+                </div>
+
+                <div id="ai-results-section" class="dashboard-section">
+                    <div class="dashboard-header">
+                        <h1>AI Results</h1>
+                    </div>
+                    <div class="placeholder-content">
+                        <h3>Wala pa maam next week na yan</h3>
+                        <p></p>
+                    </div>
+                </div>
+
+                <div id="account-settings-section" class="dashboard-section">
+                    <div class="dashboard-header">
+                        <h1>Account Settings</h1>
+                    </div>
+                    <div class="account-settings-container">
+                        <!-- Card 1: Profile Information (Display Only) -->
+                        <div class="settings-card">
+                            <h2>Profile Information</h2>
+                            <div class="profile-info-display">
+                                <div class="info-row">
+                                    <div class="info-item">
+                                        <label>First Name</label>
+                                        <p id="display-firstname">-</p>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Last Name</label>
+                                        <p id="display-lastname">-</p>
+                                    </div>
+                                </div>
+                                <div class="info-item">
+                                    <label>Dental Clinic Name</label>
+                                    <p id="display-clinic">-</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Phone Number</label>
+                                    <p id="display-phone">-</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Email Address</label>
+                                    <p id="display-email">-</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Update Profile Information (Editable Form) -->
+                        <div class="settings-card">
+                            <h2>Update Profile Information</h2>
+                            <form id="account-settings-form" class="settings-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="settings-firstname">First Name</label>
+                                        <input type="text" id="settings-firstname" name="firstname">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="settings-lastname">Last Name</label>
+                                        <input type="text" id="settings-lastname" name="lastname">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="settings-clinic">Dental Clinic Name</label>
+                                    <input type="text" id="settings-clinic" name="clinic">
+                                </div>
+                                <div class="form-group">
+                                    <label for="settings-phone">Phone Number</label>
+                                    <input type="tel" id="settings-phone" name="phone">
+                                </div>
+                                <div class="form-group">
+                                    <label for="settings-email">Email Address</label>
+                                    <input type="email" id="settings-email" name="email" required disabled>
+                                    <small style="color: #666; font-size: 12px;">Email cannot be changed</small>
+                                </div>
+                                <div class="settings-actions">
+                                    <button type="submit" class="btn-primary">Update Profile</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Card 3: Change Password -->
+                        <div class="settings-card">
+                            <h2>Change Password</h2>
+                            <form id="change-password-form" class="settings-form">
+                                <div class="form-group">
+                                    <label for="current-password">Current Password</label>
+                                    <div class="password-input-container">
+                                        <input type="password" id="current-password" name="current_password" required>
+                                        <button type="button" class="password-toggle" onclick="togglePassword('current-password', this)">
+                                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-password">New Password</label>
+                                    <div class="password-input-container">
+                                        <input type="password" id="new-password" name="new_password" required minlength="8">
+                                        <button type="button" class="password-toggle" onclick="togglePassword('new-password', this)">
+                                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirm-new-password">Confirm New Password</label>
+                                    <div class="password-input-container">
+                                        <input type="password" id="confirm-new-password" name="confirm_new_password" required minlength="8">
+                                        <button type="button" class="password-toggle" onclick="togglePassword('confirm-new-password', this)">
+                                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="settings-actions">
+                                    <button type="submit" class="btn-primary">Change Password</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="settings-card danger-zone">
+                            <h2>Danger Zone</h2>
+                            <p style="color: #666; margin-bottom: 20px;">Once you delete your account, there is no going back. Please be certain.</p>
+                            <button type="button" class="btn-danger" onclick="confirmDeleteAccount()">Delete Account</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmation-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Action</h3>
+            </div>
+            <div class="modal-body">
+                <p id="confirmation-message">Do you want to leave the analysis page? Any unsaved changes will be lost.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn" onclick="closeConfirmationModal()">No</button>
+                <button class="modal-btn confirm-btn" onclick="executeConfirmation()">Yes</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="delete-patient-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Delete Patient Record</h3>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this patient record? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn" onclick="closeDeleteModal()">Cancel</button>
+                <button class="modal-btn confirm-btn delete-confirm-btn" onclick="confirmDeletePatient()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="camera-diagnostic-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3>🔍 Camera Diagnostic</h3>
+            </div>
+            <div class="modal-body" id="diagnostic-results" style="max-height: 500px; overflow-y: auto; font-family: monospace; font-size: 13px; line-height: 1.6;">
+                <p>Running diagnostics...</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn" onclick="closeDiagnosticModal()">Close</button>
+                <button class="modal-btn confirm-btn" onclick="testCameraAvailability()">Run Again</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="classification-warning-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Incorrect Image Type</h3>
+            </div>
+            <div class="modal-body">
+                <p id="classification-warning-message">Please use the correct image type for analysis.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn confirm-btn" onclick="closeClassificationWarningModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gingivitis Warning Modal -->
+    <div id="gingivitis-warning-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚠️ Gingivitis Detected!</h3>
+            </div>
+            <div class="modal-body">
+                <p>To continue your assessment, please upload a periapical X-ray so we can check for signs of periodontitis.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn" onclick="cancelGingivitisWorkflow()">Cancel</button>
+                <button class="modal-btn confirm-btn" onclick="proceedToPeriapicalUpload()">Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal for Back Button -->
+    <div id="back-confirmation-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚠️ Confirm Navigation</h3>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to go back? Your current analysis will not be saved.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn" onclick="closeBackConfirmationModal()">Cancel</button>
+                <button class="modal-btn confirm-btn" onclick="confirmBackNavigation()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Periapical Warning Modal -->
+    <div id="periapical-warning-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚠️ No Periapical Analysis</h3>
+            </div>
+            <div class="modal-body">
+                <p>No periapical X-ray has been uploaded. Do you want to proceed without periapical analysis?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel-btn" onclick="closePeriapicalWarningModal()">Cancel</button>
+                <button class="modal-btn confirm-btn" onclick="closePeriapicalWarningModal()">Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Periapical Upload Section (for Gingivitis Workflow) -->
+    <div id="periapical-upload-section" class="page" style="display:none;">
+        <div class="upload-content">
+            <div class="header-container">
+                <button onclick="handlePeriapicalBackButton()" class="ap-back-btn" title="Back">&gt;</button>
+                <h1>PerioDental Analysis</h1>
+            </div>
+            
+            <div class="tab-container">
+                <button class="tab-button active" onclick="openPeriapicalTab('periapical-upload-tab')">Upload Image</button>
+                <button class="tab-button" onclick="openPeriapicalTab('periapical-camera-tab')">Open Camera</button>
+            </div>
+
+            <div id="periapical-upload-tab" class="tab-content active">
+                <div class="two-column-layout">
+                    <div class="left-card">
+                        <div class="upload-section">
+                            <div class="upload-box" onclick="document.getElementById('periapical-file-input').click()">
+                                <div class="upload-icon">📁</div>
+                                <p>Click to upload image or drag and drop</p>
+                                <input type="file" id="periapical-file-input" accept="image/*" style="display: none;">
+                            </div>
+                            
+                            <div id="periapical-preview-container" class="preview-container" style="display: none;">
+                                <div class="image-preview">
+                                    <img id="periapical-preview-image" src="" alt="Preview">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button id="periapical-analyze-btn" class="btn-primary" style="display: none;">Analyze</button>
+                            <button id="periapical-discard-btn" class="btn-secondary btn-discard" style="display: none;">Discard</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="periapical-camera-tab" class="tab-content">
+                <div class="two-column-layout">
+                    <div class="left-card">
+
+                        <div class="camera-stage">
+                            <video id="periapical-camera-video" autoplay playsinline class="camera-frame" style="display: none;"></video>
+                            <div class="camera-placeholder" id="periapical-camera-placeholder" onclick="startPeriapicalCamera()">
+                                <div class="camera-placeholder-inner">
+                                    <div class="camera-icon">📷</div>
+                                    <p>Click to start camera</p>
+                                </div>
+                            </div>
+                            <div id="periapical-camera-preview" class="image-preview" style="display: none;">
+                                <img id="periapical-captured-image" src="" alt="Captured Image">
+                            </div>
+                        </div>
+
+                        <div class="action-buttons" id="periapical-camera-action-buttons" style="display: none;">
+                            <button id="periapical-capture-btn" class="btn-secondary">Capture</button>
+                            <button id="periapical-analyze-camera-btn" class="btn-primary" style="display: none;">Analyze</button>
+                            <button id="periapical-discard-capture-btn" class="btn-secondary btn-discard" style="display: none;">Discard</button>
+                        </div>
+
+                        <canvas id="periapical-camera-canvas" style="display: none;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="periapical-analysis-side-card" aria-hidden="true" style="display:none;">
+            <div class="results-header">
+                <h3>Analysis Results</h3>
+            </div>
+            <div class="results-content" id="periapical-results-content"></div>
+            <div class="results-actions">
+                <button class="btn-primary" onclick="addPeriapicalToRecord()">Add to Patient Record</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="compare-page" class="page">
+        <div class="compare-scroll-container">
+            <div class="compare-page-header">
+                <div class="header-top-row">
+                    <div class="compare-left-buttons">
+                        <button id="compare-back-btn" class="ap-back-btn" title="Back" onclick="compareBack()">&gt;</button>
+                        <button id="periapical-analysis-compare-btn" class="btn-periapical-analysis" style="display: none;" onclick="startPeriapicalFromCompare()">Periapical Analysis</button>
+                    </div>
+                    <h2 class="compare-page-title">Patient Analysis Comparison</h2>
+                    <div class="compare-action-buttons">
+                        <button id="apply-filter-btn" class="btn-apply-filter" onclick="filterCompareByDate()">Apply Filter</button>
+                        <button id="save-findings-btn" class="btn-save-findings" onclick="savePatientRecords()">Save</button>
+                    </div>
+                </div>
+                <div class="header-bottom-row">
+                    <div class="compare-filters">
+                        <label for="filter-day">Day:</label>
+                        <input type="number" id="filter-day" placeholder="DD" min="1" max="31">
+                        
+                        <label for="filter-month">Month:</label>
+                        <input type="number" id="filter-month" placeholder="MM" min="1" max="12">
+                        
+                        <label for="filter-year">Year:</label>
+                        <input type="number" id="filter-year" placeholder="YYYY" min="1900" max="2100">
+                        
+                        <label for="filter-type">Type:</label>
+                        <select id="filter-type">
+                            <option value="">All</option>
+                            <option value="intraoral">Intraoral</option>
+                            <option value="periapical">Periapical</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="compare-wrapper">
+            <div class="compare-card">
+                <div class="compare-header">
+                    <h3>Selected Image</h3>
+                </div>
+                <div class="img-frame">
+                    <img id="compare-normal-img" src="" alt="Normal" />
+                </div>
+                <div class="compare-info" id="compare-patient-info">
+                    <div class="info-row"><strong>Patient's Name:</strong> <span id="patient-fullname">-</span></div>
+                    <div class="info-row"><strong>Date:</strong> <span id="patient-date">-</span></div>
+                    <div class="info-row"><strong>Age:</strong> <span id="patient-age">-</span></div>
+                </div>
+            </div>
+            <div class="compare-card">
+                <div class="compare-header">
+                    <h3 style="text-align:center; width:100%;">Labeled Image</h3>
+                </div>
+                <div class="img-frame">
+                    <img id="compare-annotated-img" src="" alt="Labeled" />
+                </div>
+                <div class="compare-info" id="compare-analysis-info">
+                    <div class="info-row"><strong>Detected Conditions:</strong> <span id="detected-conditions">-</span></div>
+                    <div class="info-row"><strong>Number of Detections:</strong> <span id="num-detections">-</span></div>
+                    <div class="info-row"><strong>Average Confidence:</strong> <span id="avg-confidence">-</span></div>
+                    <div class="info-row"><strong>Highest Confidence:</strong> <span id="highest-confidence">-</span></div>
+                    <div class="info-row"><strong>Lowest Confidence:</strong> <span id="lowest-confidence">-</span></div>
+                </div>
+            </div>
+
+            <div class="compare-card">
+                <div class="compare-header">
+                    <h3 style="text-align:center; width:100%;">Upload for Comparison</h3>
+                </div>
+                
+                <!-- Tab buttons for upload/camera -->
+                <div class="tab-container">
+                    <button class="tab-button active" onclick="switchCompareTab('upload')">UPLOAD IMAGE</button>
+                    <button class="tab-button" onclick="switchCompareTab('camera')">OPEN CAMERA</button>
+                </div>
+                
+                <!-- Upload tab -->
+                <div id="compare-upload-tab" class="compare-tab-content">
+                    <div class="upload-box" id="compare-dropzone">
+                        <div class="upload-icon">📁</div>
+                        <p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p>
+                        <p style="font-size: 13px; color: #999; margin: 0;">PNG, JPG up to 16MB</p>
+                    </div>
+                    <input id="compare-file" type="file" accept="image/*" style="display:none;" />
+                    <div class="action-buttons" id="compare-upload-actions" style="display: none; margin-top: 12px;">
+                        <button id="compare-save-btn" class="btn-primary" type="button">Save</button>
+                        <button id="compare-discard-upload-btn" class="btn-secondary btn-discard" type="button" onclick="resetCompareSelection()">Discard</button>
+                    </div>
+                </div>
+                
+                <!-- Camera tab -->
+                <div id="compare-camera-tab" class="compare-tab-content" style="display: none;">
+                    <div class="camera-stage">
+                        <video id="compare-camera-video" autoplay playsinline class="camera-frame" style="display: none;"></video>
+                        <div class="camera-placeholder" id="compare-camera-placeholder" onclick="startCompareCamera()">
+                            <div class="camera-placeholder-inner">
+                                <div class="camera-icon">📷</div>
+                                <p>Click to start camera</p>
+                            </div>
+                        </div>
+                        <div id="compare-camera-preview" class="image-preview" style="display: none;">
+                            <img id="compare-captured-image" src="" alt="Captured Image">
+                        </div>
+                    </div>
+                    <div class="action-buttons" id="compare-camera-actions" style="display: none;">
+                        <button id="compare-capture-btn" class="btn-secondary">Capture</button>
+                        <button id="compare-save-camera-btn" class="btn-primary" style="display: none;">Save</button>
+                        <button id="compare-discard-camera-btn" class="btn-secondary btn-discard" style="display: none;">Discard</button>
+                    </div>
+                    <canvas id="compare-camera-canvas" style="display: none;"></canvas>
+                </div>
+                
+                <!-- Saved comparison image (outside tabs) -->
+                <div id="compare-preview" style="display: none;">
+                    <div class="img-frame">
+                        <img id="compare-right-img" src="" alt="Comparison" />
+                    </div>
+                    <div class="compare-info" id="compare-right-info">
+                        <div class="info-row"><strong>Date Compared:</strong> <span id="compare-date">-</span></div>
+                    </div>
+                    <div style="text-align: center; margin-top: 15px;">
+                        <button id="delete-compare-btn" class="btn-secondary" onclick="deleteCompareImage()">Delete</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dynamic comparison cards will be inserted here -->
+        </div>
+        
+        <!-- No results message -->
+        <div id="compare-no-results" class="compare-no-results" style="display: none;">
+            <p>No results</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

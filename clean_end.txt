@@ -1,0 +1,2 @@
+    console.log(`Filtered to ${filteredComparisons.length} comparisons (month: ${selectedMonth || 'all'}, year: ${selectedYear || 'all'})`);
+}
