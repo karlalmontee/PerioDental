@@ -115,6 +115,83 @@ def get_patients():
         return jsonify({'error': 'Failed to retrieve patients'}), 500
 
 
+@bp.route('/update-patient', methods=['POST'])
+@login_required
+def update_patient():
+    """Update patient information"""
+    try:
+        data = request.get_json()
+        
+        if 'patient_id' not in data:
+            return jsonify({'error': 'Missing required field: patient_id'}), 400
+        
+        if patients_collection is None:
+            return jsonify({'error': 'Database connection unavailable'}), 503
+        
+        # Get dentist info
+        dentist_name, error = get_current_dentist()
+        if error:
+            return jsonify({'error': error}), 404 if 'not found' in error else 503
+        
+        patient_id = data.get('patient_id')
+        
+        # Validate patient ID
+        try:
+            patient_obj_id = ObjectId(patient_id)
+        except:
+            return jsonify({'error': 'Invalid patient ID format'}), 400
+        
+        # Verify patient belongs to dentist
+        patient = patients_collection.find_one({
+            '_id': patient_obj_id,
+            'dentist_name': dentist_name
+        })
+        
+        if not patient:
+            return jsonify({'error': 'Patient not found or access denied'}), 404
+        
+        # Prepare update data
+        update_data = {
+            'updated_at': datetime.now()
+        }
+        
+        # Update only provided fields
+        if 'first_name' in data:
+            update_data['firstname'] = data['first_name']
+        if 'last_name' in data:
+            update_data['lastname'] = data['last_name']
+        if 'age' in data:
+            update_data['age'] = data['age']
+        if 'gender' in data:
+            update_data['gender'] = data['gender']
+        if 'dob' in data:
+            update_data['dob'] = data['dob']
+        if 'current_date' in data:
+            update_data['date_checkup'] = data['current_date']
+        
+        # Update patient
+        result = patients_collection.update_one(
+            {'_id': patient_obj_id, 'dentist_name': dentist_name},
+            {'$set': update_data}
+        )
+        
+        if result.modified_count > 0:
+            logger.info(f"Updated patient {patient_id}")
+            return jsonify({
+                'success': True,
+                'message': 'Patient updated successfully'
+            })
+        else:
+            return jsonify({
+                'success': False,
+                'error': 'No changes made to patient'
+            })
+        
+    except Exception as e:
+        logger.error(f"Update patient error: {str(e)}")
+        return jsonify({'success': False, 'error': f'Failed to update patient: {str(e)}'}), 500
+
+
 @bp.route('/delete-patient/<patient_id>', methods=['DELETE'])
 @login_required
 def delete_patient(patient_id):

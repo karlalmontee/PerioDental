@@ -5,7 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PerioDental</title>
     <link rel="icon" type="image/png" href="Image/PerioDental_transparent.png">
-    <link rel="stylesheet" href="styles.css">
+    <!-- Refactored Modular CSS -->
+    <link rel="stylesheet" href="css/main-refactored.css?v=20251122134600">
+    <!-- Original CSS (kept as fallback during transition) -->
+    <!-- <link rel="stylesheet" href="css/main.css"> -->
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
 </head>
 <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -28,7 +37,15 @@
             <path d="M9 2h6v2h3a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h3V2zm0 6h6V6H9v2zm0 4h8v-2H9v2zm0 4h8v-2H9v2z"/>
         </symbol>
     </svg>
-    <div id="landing-page" class="page active">
+    <!-- Loading overlay to prevent flash -->
+    <div id="initial-loader" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #0b1e3a, #102a4a); z-index: 9999; display: flex; align-items: center; justify-content: center;">
+        <div style="text-align: center; color: white;">
+            <div style="width: 60px; height: 60px; border: 4px solid rgba(255,255,255,0.3); border-top: 4px solid white; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+            <p>Loading...</p>
+        </div>
+    </div>
+    
+    <div id="landing-page" class="page active" style="display: none !important;">
         <div class="landing-content">
             <div class="logo-container">
                 <img src="Image/PerioDental_transparent and with text.png" alt="PerioDental Logo" class="logo">
@@ -37,7 +54,7 @@
         </div>
     </div>
 
-    <div id="auth-page" class="page">
+    <div id="auth-page" class="page" style="display: none !important;">
         <div class="auth-content">
             <div class="auth-header">
                 <div class="auth-title-container">
@@ -933,6 +950,10 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <!-- Refactored Modular JavaScript (Working Version) -->
+    <!-- <script type="module" src="js/main-refactored-working.js"></script> -->
+    
+    <!-- Original JavaScript (ACTIVE - Stable Version) -->
+    <script src="js/main.js?v=20251122135100"></script>
 </body>
 </html>

@@ -755,10 +755,19 @@
 #camera-analysis-results .results-actions {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
     margin-top: 12px; /* avoid forcing card to grow tall */
     padding-top: 12px;
     border-top: 1px solid rgba(135, 206, 235, 0.3);
+}
+
+.right-card .results-actions button,
+#analysis-results .results-actions button,
+#camera-analysis-results .results-actions button {
+    flex: 0 0 auto;
+    min-width: 180px;
+    margin: 0;
 }
 
 * {
@@ -2290,10 +2299,17 @@ body {
 #analysis-side-card .results-actions {
     display: flex;
     justify-content: center; /* center the button */
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
     margin-top: auto; /* push near the bottom */
     padding-top: 16px; /* add some space between content and button */
     padding-bottom: 40px; /* keep the button very low */
+}
+
+#analysis-side-card .results-actions button {
+    flex: 0 0 auto;
+    min-width: 180px;
+    margin: 0;
 }
 
 /* Make side card responsive: stack under main on small screens */
@@ -2688,9 +2704,16 @@ body {
     display: flex;
     gap: 15px;
     justify-content: center;
+    align-items: center;
     margin-top: 20px;
     padding-top: 20px;
     border-top: 1px solid rgba(135, 206, 235, 0.3);
+}
+
+.results-actions button {
+    flex: 0 0 auto;
+    min-width: 180px;
+    margin: 0;
 }
 
 .upload-box:hover {

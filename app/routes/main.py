@@ -43,18 +43,18 @@ def index():
         return f"Error: {str(e)}", 500
 
 
-@bp.route('/styles.css')
-def serve_css():
-    """Serve CSS from Global Style folder"""
-    global_style_path = os.path.join(get_base_dir(), 'Global Style')
-    return send_from_directory(global_style_path, 'styles.css')
+@bp.route('/css/<path:filename>')
+def serve_css(filename):
+    """Serve CSS files from Global Style/css folder"""
+    css_path = os.path.join(get_base_dir(), 'Global Style', 'css')
+    return send_from_directory(css_path, filename)
 
 
-@bp.route('/script.js')
-def serve_js():
-    """Serve JavaScript from Global Style folder"""
-    global_style_path = os.path.join(get_base_dir(), 'Global Style')
-    return send_from_directory(global_style_path, 'script.js')
+@bp.route('/js/<path:filename>')
+def serve_js(filename):
+    """Serve JavaScript files from Global Style/js folder"""
+    js_path = os.path.join(get_base_dir(), 'Global Style', 'js')
+    return send_from_directory(js_path, filename)
 
 
 @bp.route('/<path:filename>')

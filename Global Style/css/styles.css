@@ -1,0 +1,20 @@
+/* ========================================
+   PERIODENTAL - MAIN STYLESHEET
+   Modular CSS Architecture
+   ======================================== */
+
+/* Base Styles - Variables, resets, global styles */
+@import url('base.css');
+
+/* Page Styles */
+@import url('landing.css');
+@import url('auth.css');
+@import url('dashboard.css');
+
+/* Feature Styles */
+@import url('analysis.css');
+@import url('compare.css');
+@import url('patient.css');
+
+/* Component Styles */
+@import url('components.css');

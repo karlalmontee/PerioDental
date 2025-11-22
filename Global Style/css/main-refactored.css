@@ -1,0 +1,30 @@
+/* ============================================
+   PERIODONTAL - MAIN STYLESHEET (REFACTORED)
+   ============================================
+   
+   This is the main entry point that imports all
+   modular CSS files in the correct order.
+   ============================================ */
+
+/* Base Styles */
+@import url('base/reset.css');
+@import url('base/variables.css');
+@import url('base/animations.css');
+
+/* Layout */
+@import url('layout/page-structure.css');
+
+/* Components */
+@import url('components/buttons.css');
+@import url('components/forms.css');
+@import url('components/cards.css');
+@import url('components/modals.css');
+@import url('components/tables.css');
+@import url('components/navigation.css');
+
+/* Pages */
+@import url('pages/landing.css');
+@import url('pages/auth.css');
+@import url('pages/dashboard.css');
+@import url('pages/upload.css');
+@import url('pages/compare.css');

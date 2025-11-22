@@ -1,0 +1,23 @@
+CLEAR BROWSER CACHE - DO THIS NOW!
+
+1. Press Ctrl + Shift + Delete (Windows) or Cmd + Shift + Delete (Mac)
+
+2. Select:
+   - Time range: "All time"
+   - Check: "Cached images and files"
+   - Check: "Cookies and other site data"
+
+3. Click "Clear data"
+
+4. CLOSE THE BROWSER COMPLETELY
+
+5. REOPEN THE BROWSER
+
+6. Go to localhost:5000
+
+OR USE INCOGNITO/PRIVATE MODE:
+- Ctrl + Shift + N (Chrome)
+- Ctrl + Shift + P (Firefox)
+- Then go to localhost:5000
+
+THE CACHE IS PREVENTING THE NEW CODE FROM LOADING!

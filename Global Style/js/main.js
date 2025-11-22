@@ -78,7 +78,32 @@ console.log('Setting up DOMContentLoaded listener...');
 document.addEventListener('DOMContentLoaded', function() {
     console.log('=== DOM CONTENT LOADED ===');
     
-    // Check if user is already logged in
+    // IMMEDIATELY ensure landing page is visible and all others are hidden
+    console.log('Ensuring landing page is visible...');
+    const allPages = document.querySelectorAll('.page');
+    allPages.forEach(page => {
+        page.classList.remove('active');
+        page.style.display = 'none';
+    });
+    
+    const landingPage = document.getElementById('landing-page');
+    if (landingPage) {
+        landingPage.style.display = 'flex';
+        landingPage.classList.add('active');
+        console.log('✅ Landing page set to active');
+    }
+    
+    // Remove initial loader after a brief moment
+    setTimeout(() => {
+        const loader = document.getElementById('initial-loader');
+        if (loader) {
+            loader.style.opacity = '0';
+            loader.style.transition = 'opacity 0.3s ease';
+            setTimeout(() => loader.remove(), 300);
+        }
+    }, 100);
+    
+    // Check if user is already logged in (async - will override if needed)
     checkAuthStatus();
     
     // Start button event listener
@@ -186,7 +211,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('discard-upload-btn').addEventListener('click', discardUploadedImage);
     
     setupDragAndDrop();
-    showLandingPage();
+    // showLandingPage(); // Removed - checkAuthStatus() handles this now
     const saveBtn = document.getElementById('patient-save-btn');
     if (saveBtn) saveBtn.addEventListener('click', savePatientRecords);
     const compareFile = document.getElementById('compare-file');
@@ -421,6 +446,9 @@ function addCurrentAnalysisToRecord() {
     }
 }
 
+// Track edit mode state
+let isPatientEditMode = false;
+
 function renderPatientTable() {
     const container = document.getElementById('patient-table-container');
     if (!container) return;
@@ -438,16 +466,25 @@ function renderPatientTable() {
             <td>${escapeHtml(r.diagnosis || '')}</td>
             <td>${escapeHtml(r.confidence || '')}</td>
             <td class="action-cell">
-                <button class="btn-view" data-patient-id="${r.id}" style="pointer-events: auto; cursor: pointer;">View</button>
-                <button class="btn-delete" data-patient-id="${r.id}" style="pointer-events: auto; cursor: pointer;">Delete</button>
+                <div class="normal-actions" style="display: ${isPatientEditMode ? 'none' : 'inline-block'};">
+                    <button class="btn-view" data-patient-id="${r.id}" style="pointer-events: auto; cursor: pointer;">View</button>
+                    <button class="btn-delete" data-patient-id="${r.id}" style="pointer-events: auto; cursor: pointer;">Delete</button>
+                </div>
+                <div class="edit-actions" style="display: ${isPatientEditMode ? 'inline-block' : 'none'};">
+                    <button class="btn-edit-patient" data-patient-id="${r.id}" style="pointer-events: auto; cursor: pointer;">Edit</button>
+                </div>
             </td>
         </tr>
     `).join('');
     container.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
             <h3 style="margin:0;">Patient Records</h3>
-            <div class="search-bar-container">
-                <input type="text" id="patient-search" class="patient-search-input" placeholder="Search patients..." oninput="filterPatients()">
+            <div style="display:flex; gap:10px; align-items:center;">
+                <div class="search-bar-container">
+                    <input type="text" id="patient-search" class="patient-search-input" placeholder="Search patients..." oninput="filterPatients()">
+                </div>
+                <button id="toggle-edit-mode-btn" class="btn-view" onclick="togglePatientEditMode()" style="white-space: nowrap; min-width: 80px;">Edit</button>
+                <button id="cancel-edit-mode-btn" class="btn-delete" onclick="cancelPatientEditMode()" style="display: ${isPatientEditMode ? 'inline-block' : 'none'}; white-space: nowrap; min-width: 80px;">Cancel</button>
             </div>
         </div>
         <div style="overflow:auto;">
@@ -471,6 +508,214 @@ function renderPatientTable() {
         </div>
     `;
     console.log('✅ Patient table rendered with', patientRecords.length, 'records');
+    
+    // Attach event listeners
+    attachPatientTableListeners();
+}
+
+function togglePatientEditMode() {
+    isPatientEditMode = true;
+    
+    // Re-render table to show edit buttons
+    renderPatientTable();
+    
+    // Update button visibility after render
+    const editBtn = document.getElementById('toggle-edit-mode-btn');
+    const cancelBtn = document.getElementById('cancel-edit-mode-btn');
+    
+    if (editBtn) editBtn.style.display = 'inline-block';
+    if (cancelBtn) cancelBtn.style.display = 'inline-block';
+}
+
+function cancelPatientEditMode() {
+    isPatientEditMode = false;
+    
+    // Re-render table to show view/delete buttons
+    renderPatientTable();
+    
+    // Update button visibility after render
+    const editBtn = document.getElementById('toggle-edit-mode-btn');
+    const cancelBtn = document.getElementById('cancel-edit-mode-btn');
+    
+    if (editBtn) editBtn.style.display = 'inline-block';
+    if (cancelBtn) cancelBtn.style.display = 'none';
+}
+
+function showEditPatientModal(patientId) {
+    const patient = patientRecords.find(r => r.id === patientId);
+    if (!patient) {
+        alert('Patient not found');
+        return;
+    }
+    
+    // Create modal HTML
+    const modalHTML = `
+        <div id="edit-patient-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+            <div class="add-patient-card" style="max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto;">
+                <div class="ap-card-header">
+                    <h2>Edit Patient Information</h2>
+                </div>
+                <form id="edit-patient-form" class="ap-form">
+                    <div class="ap-grid">
+                        <div class="ap-field">
+                            <label for="edit-firstname">First Name</label>
+                            <input id="edit-firstname" name="first_name" type="text" value="${escapeHtml(patient.firstName || '')}" required>
+                        </div>
+                        <div class="ap-field">
+                            <label for="edit-lastname">Last Name</label>
+                            <input id="edit-lastname" name="last_name" type="text" value="${escapeHtml(patient.lastName || '')}" required>
+                        </div>
+                        <div class="ap-field">
+                            <label for="edit-age">Age</label>
+                            <input id="edit-age" name="age" type="number" min="0" max="150" value="${patient.age || ''}" required>
+                        </div>
+                        <div class="ap-field">
+                            <label for="edit-gender">Gender</label>
+                            <select id="edit-gender" name="gender" required>
+                                <option value="" disabled>Select</option>
+                                <option ${patient.gender === 'Male' ? 'selected' : ''}>Male</option>
+                                <option ${patient.gender === 'Female' ? 'selected' : ''}>Female</option>
+                                <option ${patient.gender === 'Other' ? 'selected' : ''}>Other</option>
+                            </select>
+                        </div>
+                        <div class="ap-field">
+                            <label for="edit-dob">Date of Birth</label>
+                            <input id="edit-dob" name="dob" type="date" value="${patient.dob || ''}" required>
+                        </div>
+                        <div class="ap-field">
+                            <label for="edit-current-date">Current Date</label>
+                            <input id="edit-current-date" name="current_date" type="date" value="${patient.currentDate || ''}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="info-section" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                        <h4 style="margin: 0 0 10px 0; color: #2c3e50;">Current Diagnosis Information</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div>
+                                <label style="font-weight: 600; color: #666; font-size: 13px;">Diagnosis:</label>
+                                <p style="margin: 5px 0; color: #2c3e50;">${escapeHtml(patient.diagnosis || 'N/A')}</p>
+                            </div>
+                            <div>
+                                <label style="font-weight: 600; color: #666; font-size: 13px;">Confidence:</label>
+                                <p style="margin: 5px 0; color: #2c3e50;">${escapeHtml(patient.confidence || 'N/A')}</p>
+                            </div>
+                        </div>
+                        <p style="margin: 10px 0 0 0; font-size: 12px; color: #666; font-style: italic;">Note: Diagnosis and confidence cannot be edited</p>
+                    </div>
+                    
+                    <div class="ap-actions" style="margin-top: 20px;">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeEditPatientModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    `;
+    
+    // Add modal to body
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+    // Attach form submit handler
+    const form = document.getElementById('edit-patient-form');
+    if (form) {
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveEditedPatient(patientId);
+        });
+    }
+}
+
+function closeEditPatientModal() {
+    const modal = document.getElementById('edit-patient-modal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+async function saveEditedPatient(patientId) {
+    const patient = patientRecords.find(r => r.id === patientId);
+    if (!patient) {
+        alert('Patient not found');
+        return;
+    }
+    
+    // Get form values
+    const firstName = document.getElementById('edit-firstname').value.trim();
+    const lastName = document.getElementById('edit-lastname').value.trim();
+    const age = parseInt(document.getElementById('edit-age').value);
+    const gender = document.getElementById('edit-gender').value;
+    const dob = document.getElementById('edit-dob').value;
+    const currentDate = document.getElementById('edit-current-date').value;
+    
+    // Update patient record
+    patient.firstName = firstName;
+    patient.lastName = lastName;
+    patient.age = age;
+    patient.gender = gender;
+    patient.dob = dob;
+    patient.currentDate = currentDate;
+    patient.date = currentDate;
+    
+    // Update in database
+    try {
+        const response = await fetch('/update-patient', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                patient_id: patientId,
+                first_name: firstName,
+                last_name: lastName,
+                age: age,
+                gender: gender,
+                dob: dob,
+                current_date: currentDate
+            })
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            console.log('✅ Patient updated successfully');
+            alert('Patient information updated successfully!');
+            
+            // Close modal and refresh table
+            closeEditPatientModal();
+            renderPatientTable();
+            updateDashboardKPIs();
+        } else {
+            console.error('❌ Failed to update patient:', result.error);
+            alert('Failed to update patient: ' + result.error);
+        }
+    } catch (error) {
+        console.error('❌ Error updating patient:', error);
+        alert('Error updating patient. Please try again.');
+    }
+}
+
+function attachPatientTableListeners() {
+    // View buttons
+    document.querySelectorAll('.btn-view').forEach(btn => {
+        if (btn.id === 'toggle-edit-mode-btn') return; // Skip the edit mode toggle button
+        btn.addEventListener('click', function() {
+            const patientId = this.getAttribute('data-patient-id');
+            if (patientId) goToCompareById(patientId);
+        });
+    });
+    
+    // Delete buttons
+    document.querySelectorAll('.btn-delete').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const patientId = this.getAttribute('data-patient-id');
+            if (patientId) deletePatientRecord(patientId);
+        });
+    });
+    
+    // Edit buttons
+    document.querySelectorAll('.btn-edit-patient').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const patientId = this.getAttribute('data-patient-id');
+            if (patientId) showEditPatientModal(patientId);
+        });
+    });
 }
 
 async function goToCompareById(recId) {
@@ -732,7 +977,10 @@ async function goToCompareById(recId) {
     // FINALLY: Show the compare page AFTER all data is loaded
     hideAllPages();
     const page = document.getElementById('compare-page');
-    if (page) page.classList.add('active');
+    if (page) {
+        page.style.display = 'flex';
+        page.classList.add('active');
+    }
     console.log('✅ Compare page shown with new patient data');
 }
 
@@ -1227,7 +1475,9 @@ function escapeHtml(s) {
 // Show landing page
 function showLandingPage() {
     hideAllPages();
-    document.getElementById('landing-page').classList.add('active');
+    const landingPage = document.getElementById('landing-page');
+    landingPage.style.display = 'flex';
+    landingPage.classList.add('active');
 }
 
 // Show auth page
@@ -1235,7 +1485,9 @@ function showAuthPage() {
     hideAllPages();
     // Cancel any pending loading transition
     if (loadingTimerId) { clearTimeout(loadingTimerId); loadingTimerId = null; }
-    document.getElementById('auth-page').classList.add('active');
+    const authPage = document.getElementById('auth-page');
+    authPage.style.display = 'flex';
+    authPage.classList.add('active');
 }
 
 // Show dashboard page
@@ -1243,7 +1495,9 @@ function showDashboardPage() {
     hideAllPages();
     // Cancel any pending loading transition
     if (loadingTimerId) { clearTimeout(loadingTimerId); loadingTimerId = null; }
-    document.getElementById('dashboard-page').classList.add('active');
+    const dashboardPage = document.getElementById('dashboard-page');
+    dashboardPage.style.display = 'flex';
+    dashboardPage.classList.add('active');
     // Initialize dashboard when shown
     initializeDashboard();
     // If we were on upload page before, ensure no residue remains
@@ -1580,7 +1834,9 @@ function performBackNavigation() {
 // Show upload page, optionally with a mode ('fromAddPatient' | 'generic')
 function showUploadPage(mode = 'generic') {
     hideAllPages();
-    document.getElementById('upload-page').classList.add('active');
+    const uploadPage = document.getElementById('upload-page');
+    uploadPage.style.display = 'flex';
+    uploadPage.classList.add('active');
     // Set analysis mode explicitly based on entry point
     setAnalysisMode(mode);
     // Always start with a clean slate so flows are independent
@@ -1592,7 +1848,10 @@ function showUploadPage(mode = 'generic') {
 // Hide all pages
 function hideAllPages() {
     const pages = document.querySelectorAll('.page');
-    pages.forEach(page => page.classList.remove('active'));
+    pages.forEach(page => {
+        page.classList.remove('active');
+        page.style.display = 'none';
+    });
     // Whenever leaving any page, if upload was visible, clear its state to prevent leaking
     if (document.getElementById('upload-page')) {
         resetUploadAnalysis();
@@ -2287,36 +2546,22 @@ function setSideAnalysis({ imageSrc, diagnosis, confidence, detections = [], loa
             nameText.textContent = '';
         }
     }
-    // Show/hide Add to Patient Record button based on context
+    // Hide buttons initially - they will be shown after results are displayed
     const resultsActions = document.querySelector('#analysis-side-card .results-actions');
     const addToRecordBtn = document.getElementById('add-to-record-btn');
-    
-    if (resultsActions) {
-        const shouldShow = (analysisContext === 'fromAddPatient' || isPeriapicalMode || analysisContext === 'fromComparePage');
-        console.log('=== BUTTON VISIBILITY ===');
-        console.log('analysisContext:', analysisContext);
-        console.log('isPeriapicalMode:', isPeriapicalMode);
-        console.log('Should show button:', shouldShow);
-        resultsActions.style.display = shouldShow ? 'flex' : 'none';
-        
-        // Change button text based on context
-        if (addToRecordBtn) {
-            if (analysisContext === 'fromComparePage') {
-                addToRecordBtn.textContent = 'Store to Comparison Page';
-                console.log('✅ Changed button text to "Store to Comparison Page"');
-            } else {
-                addToRecordBtn.textContent = 'Add to Patient Record';
-            }
-        }
-    }
+    const periapicalBtn = document.getElementById('periapical-analysis-btn');
     
     // Hide Periapical Analysis button initially (only shows after Cancel is clicked)
-    const periapicalBtn = document.getElementById('periapical-analysis-btn');
     if (periapicalBtn) {
         periapicalBtn.style.display = 'none';
     }
 
     if (loading) {
+        // Hide buttons while loading
+        if (resultsActions) {
+            resultsActions.style.display = 'none';
+        }
+        
         sideFindings.innerHTML = `
             <div class=\"finding-columns\">
                 <div class=\"finding-row\"><span class=\"finding-label\">Status</span><span class=\"finding-value\">${message || 'Analyzing...'}</span></div>
@@ -2378,6 +2623,27 @@ function setSideAnalysis({ imageSrc, diagnosis, confidence, detections = [], loa
         </div>
     `;
     sideCard.style.display = 'block';
+    
+    // Show buttons AFTER results are displayed
+    if (resultsActions) {
+        const shouldShow = (analysisContext === 'fromAddPatient' || isPeriapicalMode || analysisContext === 'fromComparePage');
+        console.log('=== BUTTON VISIBILITY (After Results) ===');
+        console.log('analysisContext:', analysisContext);
+        console.log('isPeriapicalMode:', isPeriapicalMode);
+        console.log('Should show button:', shouldShow);
+        resultsActions.style.display = shouldShow ? 'flex' : 'none';
+        
+        // Change button text based on context
+        if (addToRecordBtn) {
+            if (analysisContext === 'fromComparePage') {
+                addToRecordBtn.textContent = 'Store to Comparison Page';
+                console.log('✅ Changed button text to "Store to Comparison Page"');
+            } else {
+                addToRecordBtn.textContent = 'Add to Patient Record';
+            }
+        }
+    }
+    
     // ensure side card matches main card height
     syncAnalysisCardHeight();
 }
@@ -2837,12 +3103,14 @@ async function checkAuthStatus() {
             showDashboardPage();
             showDashboardSection('overview');
         } else {
-            console.log('User is not authenticated');
+            console.log('User is not authenticated - landing page already visible');
             currentUser = null;
+            // Don't call showLandingPage() - it's already showing
         }
     } catch (error) {
         console.error('Auth check error:', error);
         currentUser = null;
+        // Don't call showLandingPage() - it's already showing
     }
 }
 

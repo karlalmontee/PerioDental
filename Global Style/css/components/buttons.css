@@ -1,0 +1,268 @@
+/* ============================================
+   COMPONENTS - BUTTONS
+   ============================================ */
+
+/* Primary Button Styles */
+.btn, .btn-primary, .btn-secondary {
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    min-width: 120px;
+    text-align: center;
+}
+
+.btn-primary, .analyze-button {
+    background: linear-gradient(135deg, var(--primary-1), var(--primary-2));
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(135, 206, 235, 0.35);
+}
+
+.btn-primary:hover, .analyze-button:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, var(--primary-hover-1), var(--primary-hover-2));
+    box-shadow: 0 6px 20px rgba(135, 206, 235, 0.5);
+}
+
+.btn-secondary {
+    background: #eef2f6;
+    color: #2c3e50;
+    border: 1px solid #dbe7f2;
+}
+
+.btn-secondary:hover {
+    background: #e6ecf3;
+}
+
+/* View, Delete, and Edit buttons */
+.btn-view, .btn-delete, .btn-edit-patient {
+    display: inline-block;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin: 0 4px;
+    vertical-align: middle;
+}
+
+.btn-view {
+    background: #87CEEB;
+    color: white;
+}
+
+.btn-view:hover {
+    background: #6BB6D8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(135, 206, 235, 0.3);
+}
+
+.btn-delete {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-delete:hover {
+    background: #c82333;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.4);
+}
+
+.btn-edit-patient {
+    background: #28a745;
+    color: white;
+}
+
+.btn-edit-patient:hover {
+    background: #218838;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.4);
+}
+
+.btn-discard {
+    background: #dc3545 !important;
+    color: white !important;
+    border: 1px solid #dc3545 !important;
+}
+
+.btn-discard:hover {
+    background: #c82333 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.4) !important;
+}
+
+/* Action Buttons */
+.action-btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.95em;
+}
+
+.action-btn.primary {
+    background: linear-gradient(135deg, var(--primary-1), var(--primary-2));
+    color: white;
+    box-shadow: 0 4px 15px rgba(135, 206, 235, 0.3);
+}
+
+.action-btn.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(135, 206, 235, 0.5);
+}
+
+.action-btn.secondary {
+    background: #6c757d;
+    color: white;
+    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+}
+
+.action-btn.secondary:hover {
+    transform: translateY(-2px);
+    background: #5a6268;
+    box-shadow: 0 6px 20px rgba(108, 117, 125, 0.5);
+}
+
+.action-btn.large {
+    padding: 16px 32px;
+    font-size: 16px;
+    border-radius: var(--radius-md);
+}
+
+/* Header action button */
+.header-primary {
+    background: linear-gradient(135deg, var(--primary-1), var(--primary-2));
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 3px 10px rgba(95, 158, 160, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.header-primary:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, var(--primary-hover-1), var(--primary-hover-2));
+    box-shadow: 0 6px 16px rgba(95, 158, 160, 0.36);
+}
+
+/* Back Button */
+.ap-back-btn, .back-button {
+    background: #f0f6fb;
+    color: #2a6f97;
+    border: 1px solid #d4e6f3;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.ap-back-btn:hover, .back-button:hover {
+    background: #e8f2f9;
+    transform: translateX(-1px);
+}
+
+/* Start Button (Landing Page) */
+.start-button {
+    background: linear-gradient(135deg, #ffffff, #f0f0f0);
+    color: #000000;
+    border: none;
+    padding: 15px 40px;
+    font-size: 18px;
+    font-weight: 600;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+    animation: buttonSlideIn 1s ease-out 1.5s both;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.start-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4);
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+}
+
+/* Submit Button (Auth) */
+.submit-button {
+    background: linear-gradient(135deg, var(--primary-1), var(--primary-2));
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    box-shadow: 0 4px 15px rgba(135, 206, 235, 0.3);
+    margin-top: var(--spacing-sm);
+}
+
+.submit-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(135, 206, 235, 0.5);
+    background: linear-gradient(135deg, var(--primary-hover-1), var(--primary-hover-2));
+}
+
+.submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Compare Page Buttons */
+.btn-apply-filter, .btn-periapical-analysis {
+    background: linear-gradient(135deg, #ffffff, #f0f0f0);
+    color: #2c3e50;
+    border: 2px solid #87CEEB;
+    border-radius: var(--spacing-sm);
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(135, 206, 235, 0.3);
+}
+
+.btn-apply-filter:hover, .btn-periapical-analysis:hover {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-color: #4682B4;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(135, 206, 235, 0.4);
+}
+
+.btn-save-findings {
+    background: linear-gradient(135deg, #87CEEB, #4682B4);
+    color: white;
+    border: none;
+    border-radius: var(--spacing-sm);
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(70, 130, 180, 0.3);
+}
+
+.btn-save-findings:hover {
+    background: linear-gradient(135deg, #4682B4, #2F4F4F);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(70, 130, 180, 0.4);
+}
