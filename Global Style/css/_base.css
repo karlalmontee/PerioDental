@@ -1,0 +1,142 @@
+/* ============================================
+   BASE STYLES - Reset, Variables, Typography
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
+    overflow: auto;
+}
+
+:root {
+    --primary-1: #87CEEB; /* blue light */
+    --primary-2: #4682B4; /* blue deep */
+    --primary-hover-1: #6BB6D8;
+    --primary-hover-2: #2F4F4F;
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes logoSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes buttonSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes buttonPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        max-height: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        max-height: 200px;
+        transform: translateY(0);
+    }
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes logoPulseGlow {
+    0%, 100% { filter: drop-shadow(0 0 14px rgba(0,238,255,0.35)); }
+    50% { filter: drop-shadow(0 0 32px rgba(0,238,255,0.55)); }
+}
+
+@keyframes logoOutlineTrace {
+    0% {
+        border-color: transparent;
+    }
+    10% {
+        border-top-color: #fff;
+    }
+    35% {
+        border-top-color: #fff;
+        border-right-color: #fff;
+    }
+    60% {
+        border-top-color: #fff;
+        border-right-color: #fff;
+        border-bottom-color: #fff;
+    }
+    85% {
+        border-top-color: #fff;
+        border-right-color: #fff;
+        border-bottom-color: #fff;
+        border-left-color: #fff;
+    }
+    100% {
+        border-color: #fff;
+    }
+}
+
+@keyframes logoOutlineGlow {
+    0%, 100% {
+        box-shadow: 0 0 10px 2px rgba(255,255,255,0.25);
+    }
+    50% {
+        box-shadow: 0 0 24px 6px rgba(255,255,255,0.45);
+    }
+}
