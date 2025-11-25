@@ -6,13 +6,78 @@
     <title>PerioDental</title>
     <link rel="icon" type="image/png" href="Image/PerioDental_transparent.png">
     <!-- Refactored Modular CSS -->
-    <link rel="stylesheet" href="css/main-refactored.css?v=20251122134600">
-    <!-- Original CSS (kept as fallback during transition) -->
-    <!-- <link rel="stylesheet" href="css/main.css"> -->
+    <link rel="stylesheet" href="css/main.css?v=20251124023400">
     <style>
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
+        }
+        
+        /* COMPLETE AUTH CSS - INLINE */
+        .auth-tab-content {
+            display: none;
+        }
+        .auth-tab-content.active {
+            display: block !important;
+            animation: fadeIn 0.5s ease-in-out;
+            min-height: 200px !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        .auth-form {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+        }
+        .form-row {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 8px !important;
+        }
+        .form-row .form-group {
+            min-width: 0;
+        }
+        .form-group {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 4px !important;
+            margin-bottom: 8px !important;
+        }
+        .form-group label {
+            font-weight: 600 !important;
+            color: #ffffff !important;
+            font-size: 11px !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.3px !important;
+            display: block !important;
+        }
+        .form-group input {
+            width: 100% !important;
+            padding: 8px 10px !important;
+            border: 1px solid rgba(135, 206, 235, 0.3) !important;
+            border-radius: 6px !important;
+            font-size: 13px !important;
+            transition: all 0.3s ease !important;
+            background: rgba(255,255,255,0.05) !important;
+            color: #ffffff !important;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+            box-sizing: border-box !important;
+            display: block !important;
+            min-height: 35px !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        .password-input-container {
+            position: relative !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+        .password-input-container input {
+            padding-right: 50px !important;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
     </style>
 </head>
@@ -45,7 +110,7 @@
         </div>
     </div>
     
-    <div id="landing-page" class="page active" style="display: none !important;">
+    <div id="landing-page" class="page active">
         <div class="landing-content">
             <div class="logo-container">
                 <img src="Image/PerioDental_transparent and with text.png" alt="PerioDental Logo" class="logo">
@@ -54,7 +119,7 @@
         </div>
     </div>
 
-    <div id="auth-page" class="page" style="display: none !important;">
+    <div id="auth-page" class="page">
         <div class="auth-content">
             <div class="auth-header">
                 <div class="auth-title-container">
@@ -153,7 +218,7 @@
     <div id="upload-page" class="page">
         <div class="upload-content">
             <div class="header-container">
-                <button id="back-btn" class="ap-back-btn" title="Back">&gt;</button>
+                <button id="back-btn" class="ap-back-btn" title="Back" onclick="showDashboardSection('upload-checkup')">&gt;</button>
                 <h1>PerioDental Analysis</h1>
             </div>
             
@@ -421,7 +486,7 @@
 
                 <div id="upload-checkup-section" class="dashboard-section">
                     <div class="dashboard-header">
-                        <h1>Upload Checkup</h1>
+                        <h1>Quick Analysis</h1>
                     </div>
                     <div class="upload-checkup-content">
                         <div class="upload-checkup-card">
@@ -840,13 +905,6 @@
                         
                         <label for="filter-year">Year:</label>
                         <input type="number" id="filter-year" placeholder="YYYY" min="1900" max="2100">
-                        
-                        <label for="filter-type">Type:</label>
-                        <select id="filter-type">
-                            <option value="">All</option>
-                            <option value="intraoral">Intraoral</option>
-                            <option value="periapical">Periapical</option>
-                        </select>
                     </div>
                 </div>
             </div>
@@ -950,10 +1008,7 @@
         </div>
     </div>
 
-    <!-- Refactored Modular JavaScript (Working Version) -->
-    <!-- <script type="module" src="js/main-refactored-working.js"></script> -->
-    
-    <!-- Original JavaScript (ACTIVE - Stable Version) -->
-    <script src="js/main.js?v=20251122135100"></script>
+    <!-- Application JavaScript -->
+    <script src="js/main.js?v=20251124025400"></script>
 </body>
 </html>

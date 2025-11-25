@@ -21,13 +21,35 @@ let intraoral_analysis = null;
 let periapical_analysis = null;
 let currentPatientData = null;
 
-// Date formatting helper - converts YYYY-MM-DD to DD/MM/YYYY
+// Date formatting helper - converts YYYY-MM-DD or ISO datetime to DD/MM/YYYY
 function formatDateDisplay(dateStr) {
     if (!dateStr) return '-';
-    const parts = dateStr.split('-');
-    if (parts.length === 3) {
-        return `${parts[2]}/${parts[1]}/${parts[0]}`; // DD/MM/YYYY
+    
+    // Handle Date objects or ISO datetime strings from MongoDB
+    let dateObj;
+    if (typeof dateStr === 'object' && dateStr instanceof Date) {
+        dateObj = dateStr;
+    } else if (typeof dateStr === 'string') {
+        // Try to parse as ISO datetime first (from MongoDB)
+        if (dateStr.includes('T') || dateStr.includes('Z')) {
+            dateObj = new Date(dateStr);
+        } else {
+            // Handle YYYY-MM-DD format
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}/${parts[1]}/${parts[0]}`; // DD/MM/YYYY
+            }
+        }
     }
+    
+    // If we have a valid date object, format it
+    if (dateObj && !isNaN(dateObj.getTime())) {
+        const day = String(dateObj.getDate()).padStart(2, '0');
+        const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const year = dateObj.getFullYear();
+        return `${day}/${month}/${year}`; // DD/MM/YYYY
+    }
+    
     return dateStr;
 }
 
@@ -357,7 +379,8 @@ function addCurrentAnalysisToRecord() {
             comparisons: [], // Store comparison images per patient
             analysisType: isPeriapicalMode ? 'Periapical' : 'Periodontal'
         };
-        patientRecords.push(rec);
+        // Add new patient to the beginning of the array (newest first)
+        patientRecords.unshift(rec);
 
         // Save to MongoDB
         console.log('=== SAVING PATIENT TO DATABASE ===');
@@ -392,7 +415,7 @@ function addCurrentAnalysisToRecord() {
                             imageUrl: rec.originalImageUrl || rec.imageUrl,
                             patientName: `${firstName} ${lastName}`,
                             date: currentDateVal,
-                            age: ageVal
+                            age: ageVal ? Number(ageVal) : null
                         },
                         labeledImage: {
                             imageUrl: rec.imageUrl,
@@ -400,7 +423,9 @@ function addCurrentAnalysisToRecord() {
                             numDetections: detections.length.toString(),
                             avgConfidence: avgConf,
                             highestConfidence: highestConf,
-                            lowestConfidence: lowestConf
+                            lowestConfidence: lowestConf,
+                            detections: detections,
+                            analyzedAt: new Date().toISOString()
                         },
                         compareImages: []
                     };
@@ -456,7 +481,15 @@ function renderPatientTable() {
         container.innerHTML = '<div class="placeholder-content"><h3>No records yet</h3><p>Add a patient via analysis to see them here.</p></div>';
         return;
     }
-    const rows = patientRecords.map(r => `
+    
+    // Sort patients by date (newest first)
+    const sortedPatients = [...patientRecords].sort((a, b) => {
+        const dateA = new Date(a.currentDate || a.date || 0);
+        const dateB = new Date(b.currentDate || b.date || 0);
+        return dateB - dateA; // Descending order (newest first)
+    });
+    
+    const rows = sortedPatients.map(r => `
         <tr>
             <td>${escapeHtml(r.firstName)}</td>
             <td>${escapeHtml(r.lastName)}</td>
@@ -467,11 +500,11 @@ function renderPatientTable() {
             <td>${escapeHtml(r.confidence || '')}</td>
             <td class="action-cell">
                 <div class="normal-actions" style="display: ${isPatientEditMode ? 'none' : 'inline-block'};">
-                    <button class="btn-view" data-patient-id="${r.id}" style="pointer-events: auto; cursor: pointer;">View</button>
+                    <button class="btn-view" data-patient-id="${r.id}" data-action="view" style="pointer-events: auto; cursor: pointer;">View</button>
                     <button class="btn-delete" data-patient-id="${r.id}" style="pointer-events: auto; cursor: pointer;">Delete</button>
                 </div>
                 <div class="edit-actions" style="display: ${isPatientEditMode ? 'inline-block' : 'none'};">
-                    <button class="btn-edit-patient" data-patient-id="${r.id}" style="pointer-events: auto; cursor: pointer;">Edit</button>
+                    <button class="btn-view" data-patient-id="${r.id}" data-action="edit" style="pointer-events: auto; cursor: pointer;">Edit</button>
                 </div>
             </td>
         </tr>
@@ -523,7 +556,7 @@ function togglePatientEditMode() {
     const editBtn = document.getElementById('toggle-edit-mode-btn');
     const cancelBtn = document.getElementById('cancel-edit-mode-btn');
     
-    if (editBtn) editBtn.style.display = 'inline-block';
+    if (editBtn) editBtn.style.display = 'none';
     if (cancelBtn) cancelBtn.style.display = 'inline-block';
 }
 
@@ -647,20 +680,12 @@ async function saveEditedPatient(patientId) {
     const dob = document.getElementById('edit-dob').value;
     const currentDate = document.getElementById('edit-current-date').value;
     
-    // Update patient record
-    patient.firstName = firstName;
-    patient.lastName = lastName;
-    patient.age = age;
-    patient.gender = gender;
-    patient.dob = dob;
-    patient.currentDate = currentDate;
-    patient.date = currentDate;
-    
-    // Update in database
+    // Update in database FIRST
     try {
         const response = await fetch('/update-patient', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({
                 patient_id: patientId,
                 first_name: firstName,
@@ -672,32 +697,61 @@ async function saveEditedPatient(patientId) {
             })
         });
         
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
         const result = await response.json();
         if (result.success) {
+            // Only update local patient record AFTER successful database update
+            patient.firstName = firstName;
+            patient.lastName = lastName;
+            patient.age = age;
+            patient.gender = gender;
+            patient.dob = dob;
+            patient.currentDate = currentDate;
+            patient.date = currentDate;
+            
             console.log('✅ Patient updated successfully');
-            alert('Patient information updated successfully!');
+            showSuccessMessage('Patient updated successfully!');
             
             // Close modal and refresh table
             closeEditPatientModal();
             renderPatientTable();
             updateDashboardKPIs();
+            
+            // If compare page is showing this patient, refresh it
+            const comparePage = document.getElementById('compare-page');
+            if (comparePage && comparePage.classList.contains('active') && currentCompareRecordId === patientId) {
+                await goToCompareById(patientId);
+            }
         } else {
             console.error('❌ Failed to update patient:', result.error);
-            alert('Failed to update patient: ' + result.error);
+            showErrorMessage('Failed to update patient: ' + result.error);
         }
     } catch (error) {
         console.error('❌ Error updating patient:', error);
-        alert('Error updating patient. Please try again.');
+        showErrorMessage('Error updating patient. Please try again.');
     }
 }
 
 function attachPatientTableListeners() {
-    // View buttons
+    // View buttons (in normal mode) and Edit buttons (in edit mode)
     document.querySelectorAll('.btn-view').forEach(btn => {
-        if (btn.id === 'toggle-edit-mode-btn') return; // Skip the edit mode toggle button
-        btn.addEventListener('click', function() {
+        if (btn.id === 'toggle-edit-mode-btn') return;
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
             const patientId = this.getAttribute('data-patient-id');
-            if (patientId) goToCompareById(patientId);
+            const action = this.getAttribute('data-action');
+            if (!patientId) return;
+            
+            if (action === 'edit') {
+                showEditPatientModal(patientId);
+            } else if (action === 'view') {
+                goToCompareById(patientId);
+            }
         });
     });
     
@@ -708,18 +762,14 @@ function attachPatientTableListeners() {
             if (patientId) deletePatientRecord(patientId);
         });
     });
-    
-    // Edit buttons
-    document.querySelectorAll('.btn-edit-patient').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const patientId = this.getAttribute('data-patient-id');
-            if (patientId) showEditPatientModal(patientId);
-        });
-    });
 }
 
 async function goToCompareById(recId) {
     console.log('🔍 goToCompareById called with ID:', recId);
+    
+    // FIRST: Hide all pages to prevent glitching
+    hideAllPages();
+    
     const rec = patientRecords.find(r => r.id === recId);
     if (!rec) {
         console.error('❌ Patient not found with ID:', recId);
@@ -742,6 +792,12 @@ async function goToCompareById(recId) {
     const labeledImg = document.getElementById('compare-labeled-image');
     if (selectedImg) selectedImg.src = '';
     if (labeledImg) labeledImg.src = '';
+    
+    // Also clear the main compare images
+    const normalImg = document.getElementById('compare-normal-img');
+    const labeledImg2 = document.getElementById('compare-annotated-img');
+    if (normalImg) normalImg.src = '';
+    if (labeledImg2) labeledImg2.src = '';
     console.log('🧹 Cleared previous patient images');
     
     try {
@@ -782,11 +838,15 @@ async function goToCompareById(recId) {
                     num_detections: latestFinding.labeled_image.num_detections || '0',
                     avg_confidence: latestFinding.labeled_image.avg_confidence || '0%',
                     highest_confidence: latestFinding.labeled_image.highest_confidence || '0%',
-                    lowest_confidence: latestFinding.labeled_image.lowest_confidence || '0%'
+                    lowest_confidence: latestFinding.labeled_image.lowest_confidence || '0%',
+                    analyzed_at: latestFinding.labeled_image.analyzed_at
                 };
                 
-                // Parse detected conditions back into detections array
-                if (latestFinding.labeled_image.detected_conditions) {
+                // Restore detections array - use stored detections if available
+                if (latestFinding.labeled_image.detections && latestFinding.labeled_image.detections.length > 0) {
+                    rec.detections = latestFinding.labeled_image.detections;
+                } else if (latestFinding.labeled_image.detected_conditions) {
+                    // Fallback: Parse detected conditions back into detections array
                     const conditions = latestFinding.labeled_image.detected_conditions.split(',').map(c => c.trim());
                     // Extract confidence values from the stored data
                     const avgConf = parseFloat(latestFinding.labeled_image.avg_confidence) / 100 || 0;
@@ -831,18 +891,53 @@ async function goToCompareById(recId) {
                     return absoluteUrl;
                 };
                 
-                const originalUrl = absolutize(latestFinding.periapical.original_image);
-                const annotatedUrl = absolutize(latestFinding.periapical.labeled_image);
+                // Handle both old format (direct strings) and new format (nested objects)
+                let originalUrl = '';
+                let annotatedUrl = '';
+                
+                if (latestFinding.periapical.original_image) {
+                    if (typeof latestFinding.periapical.original_image === 'string') {
+                        // Old format: direct string
+                        originalUrl = absolutize(latestFinding.periapical.original_image);
+                    } else if (latestFinding.periapical.original_image.image_url) {
+                        // New format: nested object
+                        originalUrl = absolutize(latestFinding.periapical.original_image.image_url);
+                    }
+                }
+                
+                if (latestFinding.periapical.labeled_image) {
+                    if (typeof latestFinding.periapical.labeled_image === 'string') {
+                        // Old format: direct string
+                        annotatedUrl = absolutize(latestFinding.periapical.labeled_image);
+                    } else if (latestFinding.periapical.labeled_image.image_url) {
+                        // New format: nested object
+                        annotatedUrl = absolutize(latestFinding.periapical.labeled_image.image_url);
+                    }
+                }
+                
+                // Extract confidence stats from labeled_image if available
+                let periapicalStats = {};
+                if (latestFinding.periapical.labeled_image && typeof latestFinding.periapical.labeled_image === 'object') {
+                    periapicalStats = {
+                        detected_conditions: latestFinding.periapical.labeled_image.detected_conditions,
+                        num_detections: latestFinding.periapical.labeled_image.num_detections,
+                        avg_confidence: latestFinding.periapical.labeled_image.avg_confidence,
+                        highest_confidence: latestFinding.periapical.labeled_image.highest_confidence,
+                        lowest_confidence: latestFinding.periapical.labeled_image.lowest_confidence
+                    };
+                }
                 
                 rec.periapicalData = {
                     originalUrl: originalUrl,
                     annotatedUrl: annotatedUrl,
-                    detections: latestFinding.periapical.detections || []
+                    detections: latestFinding.periapical.detections || [],
+                    ...periapicalStats
                 };
                 console.log('✅ Periapical data loaded:', rec.periapicalData);
                 console.log('  - Original URL:', originalUrl);
                 console.log('  - Annotated URL:', annotatedUrl);
                 console.log('  - Detections count:', rec.periapicalData.detections.length);
+                console.log('  - Confidence stats:', periapicalStats);
             } else {
                 console.log('ℹ️ No periapical data in findings');
                 rec.periapicalData = null;
@@ -866,11 +961,9 @@ async function goToCompareById(recId) {
     const yearInput = document.getElementById('filter-year');
     const monthInput = document.getElementById('filter-month');
     const dayInput = document.getElementById('filter-day');
-    const typeSelect = document.getElementById('filter-type');
     if (yearInput) yearInput.value = '';
     if (monthInput) monthInput.value = '';
     if (dayInput) dayInput.value = '';
-    if (typeSelect) typeSelect.value = '';
     
     const normal = document.getElementById('compare-normal-img');
     const labeled = document.getElementById('compare-annotated-img');
@@ -1008,14 +1101,15 @@ async function addPeriapicalCards(periapicalData) {
     
     console.log('Upload card found:', uploadCard);
     
-    // Calculate periapical detections
-    let periapicalConditions = '-';
-    let periapicalNumDetections = '0';
-    let periapicalAvgConf = '-';
-    let periapicalHighestConf = '-';
-    let periapicalLowestConf = '-';
+    // Calculate periapical detections - use stored stats if available, otherwise calculate
+    let periapicalConditions = periapicalData.detected_conditions || '-';
+    let periapicalNumDetections = periapicalData.num_detections || '0';
+    let periapicalAvgConf = periapicalData.avg_confidence || '-';
+    let periapicalHighestConf = periapicalData.highest_confidence || '-';
+    let periapicalLowestConf = periapicalData.lowest_confidence || '-';
     
-    if (periapicalData.detections && periapicalData.detections.length > 0) {
+    // If stats are not stored, calculate them from detections
+    if (periapicalConditions === '-' && periapicalData.detections && periapicalData.detections.length > 0) {
         const detections = periapicalData.detections;
         
         // Get unique condition labels for display
@@ -1242,6 +1336,25 @@ async function storePeriapicalToComparePage() {
     
     console.log('✅ Periapical data stored:', rec.periapicalData);
     
+    // Calculate periapical confidence statistics
+    const periapicalDetections = rec.periapicalData.detections || [];
+    let periapicalConditions = 'N/A';
+    let periapicalNumDetections = '0';
+    let periapicalAvgConf = 'N/A';
+    let periapicalHighestConf = 'N/A';
+    let periapicalLowestConf = 'N/A';
+    
+    if (periapicalDetections.length > 0) {
+        const uniqueLabels = [...new Set(periapicalDetections.map(d => d.label || 'Unknown'))];
+        periapicalConditions = uniqueLabels.join(', ');
+        periapicalNumDetections = periapicalDetections.length.toString();
+        
+        const confidences = periapicalDetections.map(d => parseFloat(d.confidence) * 100);
+        periapicalAvgConf = (confidences.reduce((a, b) => a + b, 0) / confidences.length).toFixed(1) + '%';
+        periapicalHighestConf = Math.max(...confidences).toFixed(1) + '%';
+        periapicalLowestConf = Math.min(...confidences).toFixed(1) + '%';
+    }
+    
     // Save periapical data to database
     try {
         const response = await fetch('http://localhost:5000/update-periapical', {
@@ -1253,6 +1366,11 @@ async function storePeriapicalToComparePage() {
                 periapical_data: {
                     original_image: rec.periapicalData.originalUrl,
                     labeled_image: rec.periapicalData.annotatedUrl,
+                    detected_conditions: periapicalConditions,
+                    num_detections: periapicalNumDetections,
+                    avg_confidence: periapicalAvgConf,
+                    highest_confidence: periapicalHighestConf,
+                    lowest_confidence: periapicalLowestConf,
                     detections: rec.periapicalData.detections
                 }
             })
@@ -1408,13 +1526,16 @@ async function savePatientRecords() {
             patientRecord.patient_id = patientId;
         }
 
+        // Get current record for detections data
+        const currentRec = patientRecords.find(r => r.id === currentCompareRecordId);
+
         // Prepare compare page data
         const compareData = {
             selectedImage: {
                 imageUrl: document.getElementById('compare-normal-img')?.src || '',
                 patientName: document.getElementById('patient-fullname')?.textContent || '',
                 date: document.getElementById('patient-date')?.textContent || '',
-                age: document.getElementById('patient-age')?.textContent || ''
+                age: document.getElementById('patient-age')?.textContent ? Number(document.getElementById('patient-age')?.textContent) : null
             },
             labeledImage: {
                 imageUrl: document.getElementById('compare-annotated-img')?.src || '',
@@ -1422,7 +1543,9 @@ async function savePatientRecords() {
                 numDetections: document.getElementById('num-detections')?.textContent || '',
                 avgConfidence: document.getElementById('avg-confidence')?.textContent || '',
                 highestConfidence: document.getElementById('highest-confidence')?.textContent || '',
-                lowestConfidence: document.getElementById('lowest-confidence')?.textContent || ''
+                lowestConfidence: document.getElementById('lowest-confidence')?.textContent || '',
+                detections: currentRec?.detections || [],
+                analyzedAt: currentRec?.analysisData?.analyzed_at || new Date().toISOString()
             },
             compareImages: savedComparisons.map(comp => ({
                 image_url: comp.imageData,
@@ -1431,7 +1554,6 @@ async function savePatientRecords() {
         };
         
         // Add periapical data if it exists in the current record
-        const currentRec = patientRecords.find(r => r.id === currentCompareRecordId);
         if (currentRec && currentRec.periapicalData) {
             console.log('=== SAVING PERIAPICAL DATA ===');
             console.log('periapicalData:', currentRec.periapicalData);
@@ -1446,15 +1568,30 @@ async function savePatientRecords() {
             console.log('No periapical data found in current record');
         }
 
-        // Save findings to database
-        const findingsId = await saveFindingsToDatabase(patientId, compareData);
-        if (!findingsId) {
-            showErrorMessage('Failed to save findings data');
-            return;
+        // Check if findings already exist for this patient
+        const existingFindings = await checkExistingFindings(patientId);
+        
+        if (existingFindings) {
+            // Update existing findings - only update compare_images array
+            console.log('Updating existing findings with compare images');
+            const updated = await updateFindingsCompareImages(existingFindings._id, compareData.compareImages);
+            if (!updated) {
+                showErrorMessage('Failed to update comparison images');
+                return;
+            }
+            showSuccessMessage('Comparison images updated successfully!');
+            console.log('Updated findings ID:', existingFindings._id);
+        } else {
+            // Create new findings document
+            console.log('Creating new findings document');
+            const findingsId = await saveFindingsToDatabase(patientId, compareData);
+            if (!findingsId) {
+                showErrorMessage('Failed to save findings data');
+                return;
+            }
+            showSuccessMessage('Patient records and findings saved successfully!');
+            console.log('Saved patient ID:', patientId, 'Findings ID:', findingsId);
         }
-
-        showSuccessMessage('Patient records and findings saved successfully!');
-        console.log('Saved patient ID:', patientId, 'Findings ID:', findingsId);
     } catch (error) {
         console.error('Error saving patient records:', error);
         showErrorMessage('Failed to save records');
@@ -1588,6 +1725,13 @@ function handleUploadBackButton() {
             console.log('Back button in intraoral mode (gingivitis) - showing modal');
             return;
         }
+    }
+    
+    // For Quick Analysis (generic mode), always go back directly to options without modal
+    if (analysisContext === 'generic') {
+        console.log('🔙 Back from Quick Analysis - returning to options');
+        performBackNavigation();
+        return;
     }
     
     // Check if there's an ongoing analysis OR uploaded image
@@ -4611,9 +4755,8 @@ function restoreSavedComparisons() {
     const yearInput = document.getElementById('filter-year');
     const monthInput = document.getElementById('filter-month');
     const dayInput = document.getElementById('filter-day');
-    const typeSelect = document.getElementById('filter-type');
     const filtersActive = (yearInput && yearInput.value) || (monthInput && monthInput.value) || 
-                         (dayInput && dayInput.value) || (typeSelect && typeSelect.value);
+                         (dayInput && dayInput.value);
     
     // Check if there are saved comparisons in memory
     if (savedComparisons.length === 0) {
@@ -5093,8 +5236,21 @@ function deleteComparisonCard(button) {
 }
 
 function deleteCompareImage() {
-    // Get the third card
-    const thirdCard = document.querySelector('.compare-card:nth-child(3)');
+    // Find the upload card (third card or later depending on periapical cards)
+    const allCards = document.querySelectorAll('.compare-card');
+    let thirdCard = null;
+    
+    // Find the card with "Upload for Comparison" or "Selected Image for Comparison" header
+    for (const card of allCards) {
+        const header = card.querySelector('.compare-header h3');
+        if (header && (header.textContent.includes('Upload for Comparison') || 
+                      header.textContent.includes('Selected Image for Comparison'))) {
+            thirdCard = card;
+            break;
+        }
+    }
+    
+    if (!thirdCard) return;
     
     // Stop camera if running
     if (compareStream) {
@@ -5102,30 +5258,24 @@ function deleteCompareImage() {
         compareStream = null;
     }
     
-    // Clear the saved image and reset elements
-    const compareRightImg = document.getElementById('compare-right-img');
-    const comparePreview = document.getElementById('compare-preview');
-    const compareFile = document.getElementById('compare-file');
-    const video = document.getElementById('compare-camera-video');
-    
-    if (compareRightImg) compareRightImg.src = '';
-    if (comparePreview) comparePreview.style.display = 'none';
-    if (compareFile) compareFile.value = '';
-    if (video) {
+    // Stop any video in the card
+    const video = thirdCard.querySelector('video');
+    if (video && video.srcObject) {
+        const stream = video.srcObject;
+        stream.getTracks().forEach(track => track.stop());
         video.srcObject = null;
-        video.style.display = 'none';
     }
     
     compareCapturedData = null;
     
-    // Hide the entire third card
-    if (thirdCard) thirdCard.style.display = 'none';
-    
-    // Remove only the compare-3 comparison from saved comparisons
+    // Remove the compare-3 comparison from saved comparisons
     savedComparisons = savedComparisons.filter(c => c.id !== 'compare-3');
     
     // Sync to patient record
     syncComparisonsToPatientRecord();
+    
+    // Remove the entire card from the DOM
+    thirdCard.remove();
 }
 
 function deleteDynamicComparison(cardId) {
@@ -5349,6 +5499,66 @@ async function savePatientToDatabase(patientRecord) {
     }
 }
 
+async function checkExistingFindings(patientId) {
+    /**
+     * Check if findings already exist for a patient
+     * @param {string} patientId - Patient ID from MongoDB
+     * @returns {Promise<Object|null>} - Existing findings or null
+     */
+    try {
+        const response = await fetch(`http://localhost:5000/get-findings/${patientId}`, {
+            method: 'GET',
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            return null;
+        }
+
+        const result = await response.json();
+        if (result.status === 'success' && result.findings && result.findings.length > 0) {
+            // Return the most recent findings
+            return result.findings[0];
+        }
+        return null;
+    } catch (error) {
+        console.error('Error checking existing findings:', error);
+        return null;
+    }
+}
+
+async function updateFindingsCompareImages(findingsId, compareImages) {
+    /**
+     * Update only the compare_images array in existing findings
+     * @param {string} findingsId - Findings ID from MongoDB
+     * @param {Array} compareImages - Array of comparison images
+     * @returns {Promise<boolean>} - Success status
+     */
+    try {
+        const response = await fetch('http://localhost:5000/update-findings-comparisons', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body: JSON.stringify({
+                findings_id: findingsId,
+                compare_images: compareImages
+            })
+        });
+
+        if (!response.ok) {
+            return false;
+        }
+
+        const result = await response.json();
+        return result.status === 'success';
+    } catch (error) {
+        console.error('Error updating findings comparisons:', error);
+        return false;
+    }
+}
+
 async function saveFindingsToDatabase(patientId, compareData) {
     /**
      * Save findings (compare page data) to MongoDB
@@ -5371,7 +5581,9 @@ async function saveFindingsToDatabase(patientId, compareData) {
                 num_detections: compareData.labeledImage.numDetections,
                 avg_confidence: compareData.labeledImage.avgConfidence,
                 highest_confidence: compareData.labeledImage.highestConfidence,
-                lowest_confidence: compareData.labeledImage.lowestConfidence
+                lowest_confidence: compareData.labeledImage.lowestConfidence,
+                detections: compareData.labeledImage.detections || [],
+                analyzed_at: compareData.labeledImage.analyzedAt || new Date().toISOString()
             },
             compare_images: compareData.compareImages // Array of {image_url, date_compared}
         };
@@ -5381,16 +5593,42 @@ async function saveFindingsToDatabase(patientId, compareData) {
             console.log('=== CONVERTING PERIAPICAL DATA FOR DATABASE ===');
             console.log('Input periapical data:', compareData.periapical);
             
+            // Calculate periapical confidence statistics
+            const periapicalDetections = compareData.periapical.detections || [];
+            let periapicalConditions = 'N/A';
+            let periapicalNumDetections = '0';
+            let periapicalAvgConf = 'N/A';
+            let periapicalHighestConf = 'N/A';
+            let periapicalLowestConf = 'N/A';
+            
+            if (periapicalDetections.length > 0) {
+                const uniqueLabels = [...new Set(periapicalDetections.map(d => d.label || 'Unknown'))];
+                periapicalConditions = uniqueLabels.join(', ');
+                periapicalNumDetections = periapicalDetections.length.toString();
+                
+                const confidences = periapicalDetections.map(d => parseFloat(d.confidence) * 100);
+                periapicalAvgConf = (confidences.reduce((a, b) => a + b, 0) / confidences.length).toFixed(1) + '%';
+                periapicalHighestConf = Math.max(...confidences).toFixed(1) + '%';
+                periapicalLowestConf = Math.min(...confidences).toFixed(1) + '%';
+            }
+            
             findingsData.periapical = {
                 original_image: compareData.periapical.originalImage,
                 labeled_image: compareData.periapical.labeledImage,
-                detections: compareData.periapical.detections,
+                detected_conditions: periapicalConditions,
+                num_detections: periapicalNumDetections,
+                avg_confidence: periapicalAvgConf,
+                highest_confidence: periapicalHighestConf,
+                lowest_confidence: periapicalLowestConf,
+                detections: periapicalDetections,
                 analyzed_at: compareData.periapical.analyzedAt
             };
             
             console.log('Converted periapical data for DB:', findingsData.periapical);
             console.log('  - original_image:', findingsData.periapical.original_image);
             console.log('  - labeled_image:', findingsData.periapical.labeled_image);
+            console.log('  - detected_conditions:', findingsData.periapical.detected_conditions);
+            console.log('  - avg_confidence:', findingsData.periapical.avg_confidence);
         } else {
             console.log('No periapical data to save');
         }
@@ -5470,7 +5708,7 @@ async function loadDataAfterLogin() {
             console.log(`✅ Loaded ${patients.length} patients from database`);
             console.log('First patient sample:', patients[0]);
             
-            // Reconstruct patientRecords from database data
+            // Reconstruct patientRecords from database data and sort by creation date (newest first)
             patientRecords = patients.map(patient => ({
                 id: patient._id, // Use 'id' for consistency with View button
                 patient_id: patient._id, // Keep for database reference
@@ -5488,8 +5726,14 @@ async function loadDataAfterLogin() {
                 annotatedImageUrl: '', // Not stored in database
                 imageUrl: '', // Not stored in database
                 detections: [], // Not stored in patient collection
-                comparisons: [] // Initialize empty comparisons array
-            }));
+                comparisons: [], // Initialize empty comparisons array
+                created_at: patient.created_at || patient.date_checkup // Store creation date for sorting
+            })).sort((a, b) => {
+                // Sort by created_at or currentDate (newest first)
+                const dateA = new Date(a.created_at || a.currentDate || 0);
+                const dateB = new Date(b.created_at || b.currentDate || 0);
+                return dateB - dateA; // Descending order
+            });
             
             console.log('✅ Reconstructed patient records:', patientRecords);
             
@@ -5599,23 +5843,21 @@ function filterCompareByDate() {
     const yearInput = document.getElementById('filter-year');
     const monthInput = document.getElementById('filter-month');
     const dayInput = document.getElementById('filter-day');
-    const typeSelect = document.getElementById('filter-type');
     
-    if (!yearInput || !monthInput || !dayInput || !typeSelect) return;
+    if (!yearInput || !monthInput || !dayInput) return;
     
     const selectedYear = yearInput.value;
     const selectedMonth = monthInput.value ? monthInput.value.padStart(2, '0') : '';
     const selectedDay = dayInput.value ? dayInput.value.padStart(2, '0') : '';
-    const selectedType = typeSelect.value;
     
     // Get current patient record
     const rec = patientRecords.find(r => r.id === currentCompareRecordId);
     if (!rec) return;
     
-    // Filter comparisons based on date and type
+    // Filter comparisons based on date only
     let filteredComparisons = rec.comparisons || [];
     
-    if (selectedYear || selectedMonth || selectedDay || selectedType) {
+    if (selectedYear || selectedMonth || selectedDay) {
         filteredComparisons = filteredComparisons.filter(comp => {
             // Filter by date
             if (comp.dateCompared && (selectedYear || selectedMonth || selectedDay)) {
@@ -5624,11 +5866,6 @@ function filterCompareByDate() {
                 if (selectedYear && year !== selectedYear) return false;
                 if (selectedMonth && month !== selectedMonth) return false;
                 if (selectedDay && day !== selectedDay) return false;
-            }
-            
-            // Filter by type
-            if (selectedType && comp.analysisType) {
-                if (comp.analysisType.toLowerCase() !== selectedType.toLowerCase()) return false;
             }
             
             return true;
@@ -5642,7 +5879,7 @@ function filterCompareByDate() {
     // Refresh the compare page display by restoring the filtered comparisons
     restoreSavedComparisons();
     
-    console.log(`Filtered to ${filteredComparisons.length} comparisons (year: ${selectedYear || 'all'}, month: ${selectedMonth || 'all'}, day: ${selectedDay || 'all'}, type: ${selectedType || 'all'})`);
+    console.log(`Filtered to ${filteredComparisons.length} comparisons (year: ${selectedYear || 'all'}, month: ${selectedMonth || 'all'}, day: ${selectedDay || 'all'})`);
 }
 // Show gingivitis warning modal
 function showGingivitisModal() {
@@ -6148,7 +6385,8 @@ async function addCombinedAnalysisToRecord() {
             analysisType: 'Periodontal'
         };
         
-        patientRecords.push(rec);
+        // Add new patient to the beginning of the array (newest first)
+        patientRecords.unshift(rec);
         
         console.log('=== SAVING COMBINED PATIENT TO DATABASE ===');
         console.log('Patient record to save:', rec);
@@ -6182,7 +6420,7 @@ async function addCombinedAnalysisToRecord() {
                     imageUrl: rec.originalImageUrl || rec.imageUrl,
                     patientName: `${firstName} ${lastName}`,
                     date: currentDateVal,
-                    age: ageVal
+                    age: ageVal ? Number(ageVal) : null
                 },
                 labeledImage: {
                     imageUrl: rec.imageUrl,
@@ -6190,7 +6428,9 @@ async function addCombinedAnalysisToRecord() {
                     numDetections: intraoralNumDetections,
                     avgConfidence: intraoralAvgConf,
                     highestConfidence: intraoralHighestConf,
-                    lowestConfidence: intraoralLowestConf
+                    lowestConfidence: intraoralLowestConf,
+                    detections: intraoralDetections,
+                    analyzedAt: new Date().toISOString()
                 },
                 compareImages: [],
                 periapical: {

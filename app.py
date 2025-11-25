@@ -21,14 +21,13 @@ CORS(app, supports_credentials=True, origins=['http://localhost:5000', 'http://1
 
 BASE_DIR = os.path.dirname(__file__)
 
-# Load intraoral model (intraoral.pt) - includes gingivitis class
-intraoral_model_path = os.path.join(BASE_DIR, "intraoral.pt")
+# This block of code is for loading YOLO models (intraoral, periapical, classification) and warming them up
+intraoral_model_path = os.path.join(BASE_DIR, "models", "intraoral.pt")
 intraoral_model = YOLO(intraoral_model_path)
 logger.info(f"Loaded intraoral YOLO model from: {intraoral_model_path}")
 logger.info(f"Intraoral model classes: {intraoral_model.names}")
 
-# Load periapical model (seg-large3.pt) - segmentation model
-periapical_model_path = os.path.join(BASE_DIR, "seg-large3.pt")
+periapical_model_path = os.path.join(BASE_DIR, "models", "seg-large3.pt")
 periapical_model = None
 if os.path.exists(periapical_model_path):
     periapical_model = YOLO(periapical_model_path)
@@ -37,8 +36,7 @@ if os.path.exists(periapical_model_path):
 else:
     logger.warning(f"Periapical model not found at: {periapical_model_path}")
 
-# Load classification model (classification.pt)
-classification_model_path = os.path.join(BASE_DIR, "classification.pt")
+classification_model_path = os.path.join(BASE_DIR, "models", "classification.pt")
 classification_model = None
 if os.path.exists(classification_model_path):
     classification_model = YOLO(classification_model_path)
@@ -47,7 +45,6 @@ if os.path.exists(classification_model_path):
 else:
     logger.warning(f"Classification model not found at: {classification_model_path}")
 
-# Warm up intraoral model
 try:
     _warmup_img = np.zeros((10, 10, 3), dtype=np.uint8)
     intraoral_model.predict(_warmup_img, conf=0.01, imgsz=32, verbose=False)
@@ -55,7 +52,6 @@ try:
 except Exception as _wu_e:
     logger.warning(f"Intraoral YOLO warm-up failed (continuing): {_wu_e}")
 
-# Warm up periapical model if available
 if periapical_model:
     try:
         _warmup_img = np.zeros((10, 10, 3), dtype=np.uint8)
@@ -78,23 +74,18 @@ app.config['PERMANENT_SESSION_LIFETIME'] = 86400  # 24 hours
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 SAVED_IMAGES_FOLDER = UPLOAD_FOLDER
 
-# MongoDB connection
+# This block of code is for establishing MongoDB connection and setting up database collections
 try:
     mongo_client = MongoClient('mongodb://localhost:27017/', serverSelectionTimeoutMS=5000)
-    # Test connection
     mongo_client.admin.command('ping')
     logger.info("MongoDB connection successful")
     
-    # Get database and collections
     db = mongo_client['PerioDental_db']
     dentists_collection = db['dentist']
     patients_collection = db['patient']
     findings_collection = db['findings']
     
-    # Create unique index on email for dentists
     dentists_collection.create_index('email', unique=True)
-    
-    # Create indexes for better query performance
     patients_collection.create_index('dentist_name')
     findings_collection.create_index('patient_id')
     findings_collection.create_index('dentist_name')
@@ -123,8 +114,9 @@ def allowed_file(filename):
 
 @app.route('/')
 def index():
-    return send_from_directory(BASE_DIR, 'index.html')
+    return send_from_directory(os.path.join(BASE_DIR, 'Global Style'), 'index.html')
 
+# This block of code is for user authentication routes (login, signup, logout, check-auth)
 @app.route('/login', methods=['POST'])
 def login():
     try:
@@ -135,24 +127,19 @@ def login():
         if not username or not password:
             return jsonify({'error': 'Username and password are required'}), 400
         
-        # Check if MongoDB is available
         if dentists_collection is None:
             return jsonify({'error': 'Database connection unavailable'}), 503
         
-        # Find user in database by email (username is email, case-insensitive)
         user = dentists_collection.find_one({'email': {'$regex': f'^{username}$', '$options': 'i'}})
         
         if user:
             stored_password = user.get('password', '')
-            # Check if password is hashed (bcrypt hashes start with $2b$)
             if stored_password.startswith('$2b$'):
-                # Verify hashed password
                 if bcrypt.checkpw(password.encode('utf-8'), stored_password.encode('utf-8')):
                     password_valid = True
                 else:
                     password_valid = False
             else:
-                # Legacy plain text password (for backward compatibility)
                 password_valid = (stored_password == password)
             
             if password_valid:
@@ -187,28 +174,22 @@ def signup():
         clinic = data.get('clinic')
         phone = data.get('phone')
         
-        # Validate all required fields
         if not all([email, password, firstname, lastname, clinic, phone]):
             return jsonify({'error': 'All fields are required'}), 400
         
         if len(password) < 8:
             return jsonify({'error': 'Password must be at least 8 characters long'}), 400
         
-        # Check if MongoDB is available
         if dentists_collection is None:
             return jsonify({'error': 'Database connection unavailable'}), 503
         
-        # Check if email already exists (case-insensitive)
         if dentists_collection.find_one({'email': {'$regex': f'^{email}$', '$options': 'i'}}):
             return jsonify({'error': 'Email already exists'}), 409
         
-        # Hash the password
         hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
-        
-        # Create new user document with all fields
         new_user = {
             'email': email,
-            'password': hashed_password.decode('utf-8'),  # Store hashed password
+            'password': hashed_password.decode('utf-8'),
             'firstname': firstname,
             'lastname': lastname,
             'clinic': clinic,
@@ -216,7 +197,6 @@ def signup():
             'created_at': datetime.now()
         }
         
-        # Insert into database
         try:
             dentists_collection.insert_one(new_user)
         except DuplicateKeyError:
@@ -274,6 +254,7 @@ def check_auth():
     else:
         return jsonify({'authenticated': False})
 
+# This block of code is for user profile management routes (update profile, change password, delete account)
 @app.route('/update-profile', methods=['PUT'])
 @login_required
 def update_profile():
@@ -284,7 +265,6 @@ def update_profile():
         clinic = data.get('clinic')
         phone = data.get('phone')
         
-        # Build update dictionary with only provided fields (partial update support)
         update_fields = {}
         if firstname:
             update_fields['firstname'] = firstname
@@ -295,18 +275,13 @@ def update_profile():
         if phone:
             update_fields['phone'] = phone
         
-        # Validate at least one field is provided
         if not update_fields:
             return jsonify({'error': 'At least one field is required'}), 400
         
-        # Check if MongoDB is available
         if dentists_collection is None:
             return jsonify({'error': 'Database connection unavailable'}), 503
         
-        # Add updated timestamp
         update_fields['updated_at'] = datetime.now()
-        
-        # Update user profile with only the provided fields
         result = dentists_collection.update_one(
             {'email': {'$regex': f'^{session["user_id"]}$', '$options': 'i'}},
             {'$set': update_fields}
@@ -332,31 +307,25 @@ def change_password():
         current_password = data.get('current_password')
         new_password = data.get('new_password')
         
-        # Validate all fields are provided
         if not all([current_password, new_password]):
             return jsonify({'error': 'All fields are required'}), 400
         
         if len(new_password) < 8:
             return jsonify({'error': 'New password must be at least 8 characters long'}), 400
         
-        # Check if MongoDB is available
         if dentists_collection is None:
             return jsonify({'error': 'Database connection unavailable'}), 503
         
-        # Get current user
         user = dentists_collection.find_one({'email': {'$regex': f'^{session["user_id"]}$', '$options': 'i'}})
         
         if not user:
             return jsonify({'error': 'User not found'}), 404
         
-        # Verify current password
         stored_password = user.get('password', '')
         if stored_password.startswith('$2b$'):
-            # Verify hashed password
             if not bcrypt.checkpw(current_password.encode('utf-8'), stored_password.encode('utf-8')):
                 return jsonify({'error': 'Current password is incorrect'}), 401
         else:
-            # Legacy plain text password
             if stored_password != current_password:
                 return jsonify({'error': 'Current password is incorrect'}), 401
         
@@ -432,6 +401,11 @@ def delete_account():
 
 @app.route('/<path:filename>')
 def serve_static(filename):
+    # Try to serve from Global Style directory first (for css, js, etc.)
+    global_style_path = os.path.join(BASE_DIR, 'Global Style', filename)
+    if os.path.exists(global_style_path) and os.path.isfile(global_style_path):
+        return send_from_directory(os.path.join(BASE_DIR, 'Global Style'), filename)
+    # Fall back to BASE_DIR for other files (like Image folder)
     return send_from_directory(BASE_DIR, filename)
 
 @app.route('/uploads/<path:filename>')
@@ -512,11 +486,8 @@ def analyze_image():
         if file.filename == '':
             return jsonify({'status': 'error', 'message': 'No file selected'}), 400
 
-        # Get analysis type from request - this is what the user selected
         analysis_type = request.form.get('analysis_type', 'intraoral')
         logger.info(f"Analysis type requested by user: {analysis_type}")
-        
-        # STEP 1: Use classification model to validate image type matches user's selection
         if classification_model is None:
             logger.error("Classification model not loaded! Cannot validate image type.")
             return jsonify({
@@ -524,16 +495,14 @@ def analyze_image():
                 'message': 'Classification system unavailable. Please contact support.'
             }), 500
         
-        # Save temporary file for classification
-        file.seek(0)  # Reset file pointer
+        file.seek(0)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         temp_filename = f"temp_classify_{timestamp}.jpg"
         temp_path = os.path.join(UPLOAD_FOLDER, temp_filename)
         file.save(temp_path)
         
         try:
-            # Run classification model to determine image type
-            logger.info(f"STEP 1: Running classification model on: {temp_path}")
+            logger.info(f"Running classification model on: {temp_path}")
             results = classification_model.predict(temp_path, verbose=True)
             
             if not results or len(results) == 0:
@@ -560,7 +529,6 @@ def analyze_image():
             logger.info(f"CLASSIFICATION RESULT: {detected_type} (confidence: {classification_confidence:.2%})")
             logger.info(f"User selected analysis type: {analysis_type}")
             
-            # Check if image is a valid dental image (intraoral or periapical)
             is_intraoral = 'intraoral' in detected_type
             is_periapical = 'periapical' in detected_type
             is_valid_dental = is_intraoral or is_periapical
@@ -574,7 +542,6 @@ def analyze_image():
                     'detected_type': detected_type
                 }), 400
             
-            # STEP 2: Validate that detected type matches user's selected analysis type
             if analysis_type == 'intraoral' and is_periapical:
                 logger.warning(f"REJECTED: User selected intraoral but uploaded periapical image")
                 os.remove(temp_path)
@@ -592,7 +559,6 @@ def analyze_image():
                     'detected_type': detected_type
                 }), 400
             
-            # STEP 3: Image type matches - select the appropriate detection model
             if analysis_type == 'intraoral':
                 yolo_model = intraoral_model
                 logger.info(f"STEP 3: Using intraoral detection model")
@@ -610,17 +576,14 @@ def analyze_image():
                     'message': 'Invalid analysis type specified.'
                 }), 400
             
-            # Clean up temp file
             os.remove(temp_path)
             
         except Exception as classify_error:
             logger.error(f"Classification failed: {classify_error}", exc_info=True)
-            # Clean up temp file
             try:
                 os.remove(temp_path)
             except:
                 pass
-            # Return error - do not continue with analysis if classification fails
             return jsonify({
                 'status': 'error',
                 'message': 'Unable to classify image type. Please ensure you are uploading a clear intraoral or periapical X-ray image.'
@@ -1133,6 +1096,112 @@ def save_findings():
         logger.error(f"Save findings error: {str(e)}")
         return jsonify({'error': 'Failed to save findings'}), 500
 
+@app.route('/update-patient', methods=['POST'])
+@login_required
+def update_patient():
+    """
+    Update patient information and related findings
+    """
+    try:
+        from bson import ObjectId
+        
+        data = request.get_json()
+        patient_id = data.get('patient_id')
+        first_name = data.get('first_name')
+        last_name = data.get('last_name')
+        age = data.get('age')
+        gender = data.get('gender')
+        dob = data.get('dob')
+        current_date = data.get('current_date')
+        
+        if not patient_id:
+            return jsonify({'success': False, 'error': 'Patient ID is required'}), 400
+        
+        if patients_collection is None:
+            return jsonify({'success': False, 'error': 'Database connection unavailable'}), 503
+        
+        user_email = session.get('user_id')
+        dentist = dentists_collection.find_one({'email': user_email})
+        if not dentist:
+            return jsonify({'success': False, 'error': 'User not found'}), 404
+        
+        dentist_name = f"{dentist.get('firstname', '')} {dentist.get('lastname', '')}".strip()
+        
+        # Convert patient_id string to ObjectId for MongoDB query
+        try:
+            patient_obj_id = ObjectId(patient_id)
+        except:
+            return jsonify({'success': False, 'error': 'Invalid patient ID format'}), 400
+        
+        # Get the old patient data before updating
+        old_patient = patients_collection.find_one({
+            '_id': patient_obj_id,
+            'dentist_name': dentist_name
+        })
+        
+        if not old_patient:
+            return jsonify({'success': False, 'error': 'Patient not found'}), 404
+        
+        # Update patient collection with correct field names (firstname/lastname not first_name/last_name)
+        update_fields = {
+            'firstname': first_name,
+            'lastname': last_name,
+            'age': age,
+            'gender': gender,
+            'dob': dob,
+            'date_checkup': current_date,
+            'updated_at': datetime.now()
+        }
+        
+        result = patients_collection.update_one(
+            {'_id': patient_obj_id, 'dentist_name': dentist_name},
+            {'$set': update_fields}
+        )
+        
+        if result.modified_count > 0 or result.matched_count > 0:
+            logger.info(f"✅ Updated patient {patient_id}")
+            
+            # Check if name, dob, or gender changed - if so, update findings
+            old_firstname = old_patient.get('firstname', '')
+            old_lastname = old_patient.get('lastname', '')
+            old_dob = old_patient.get('dob', '')
+            old_gender = old_patient.get('gender', '')
+            
+            name_changed = (old_firstname != first_name or old_lastname != last_name)
+            dob_changed = (old_dob != dob)
+            gender_changed = (old_gender != gender)
+            
+            if name_changed or dob_changed or gender_changed:
+                # Update findings collection with new patient information
+                findings_update = {}
+                
+                if name_changed:
+                    patient_name = f"{first_name} {last_name}"
+                    findings_update['selected_image.patient_name'] = patient_name
+                    logger.info(f"Updating patient name in findings to: {patient_name}")
+                
+                if dob_changed:
+                    findings_update['selected_image.date'] = dob
+                    logger.info(f"Updating patient DOB in findings to: {dob}")
+                
+                if age:
+                    findings_update['selected_image.age'] = age
+                
+                if findings_update:
+                    findings_result = findings_collection.update_many(
+                        {'patient_id': patient_id, 'dentist_name': dentist_name},
+                        {'$set': findings_update}
+                    )
+                    logger.info(f"✅ Updated {findings_result.modified_count} findings for patient {patient_id}")
+            
+            return jsonify({'success': True, 'message': 'Patient updated successfully'})
+        else:
+            return jsonify({'success': False, 'error': 'Patient not found'}), 404
+            
+    except Exception as e:
+        logger.error(f"Update patient error: {str(e)}", exc_info=True)
+        return jsonify({'success': False, 'error': str(e)}), 500
+
 @app.route('/update-periapical', methods=['POST'])
 @login_required
 def update_periapical():
@@ -1272,6 +1341,40 @@ def get_findings(patient_id):
     except Exception as e:
         logger.error(f"Get findings error: {str(e)}")
         return jsonify({'error': 'Failed to retrieve findings'}), 500
+
+@app.route('/update-findings-comparisons', methods=['POST'])
+@login_required
+def update_findings_comparisons():
+    try:
+        if findings_collection is None:
+            return jsonify({'error': 'Database connection unavailable'}), 503
+        
+        data = request.get_json()
+        findings_id = data.get('findings_id')
+        compare_images = data.get('compare_images', [])
+        
+        if not findings_id:
+            return jsonify({'error': 'Findings ID is required'}), 400
+        
+        from bson import ObjectId
+        try:
+            findings_obj_id = ObjectId(findings_id)
+        except:
+            return jsonify({'error': 'Invalid findings ID format'}), 400
+        
+        result = findings_collection.update_one(
+            {'_id': findings_obj_id},
+            {'$set': {'compare_images': compare_images}}
+        )
+        
+        if result.modified_count > 0 or result.matched_count > 0:
+            return jsonify({'status': 'success', 'message': 'Comparison images updated'})
+        else:
+            return jsonify({'error': 'Findings not found'}), 404
+            
+    except Exception as e:
+        logger.error(f"Update findings comparisons error: {str(e)}")
+        return jsonify({'error': 'Failed to update comparison images'}), 500
 
 @app.route('/delete-patient/<patient_id>', methods=['DELETE'])
 @login_required
