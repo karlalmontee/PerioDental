@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="Image/PerioDental_transparent.png">
     <!-- Modular CSS System -->
     <link rel="stylesheet" href="css/main.css?v=20251125130500">
+    <link rel="stylesheet" href="css/ai_recommendation.css?v=20251210124100">
     <style>
         @keyframes spin {
             0% { transform: rotate(0deg); }
@@ -119,9 +120,27 @@
         </div>
     </div>
 
+    <div id="role-selection-page" class="page">
+        <div class="role-selection-content">
+            <h1>Select Your Role</h1>
+            <p class="role-subtitle">Choose how you want to access PerioDental</p>
+            <div class="role-cards">
+                <div class="role-card" onclick="selectRole('dentist')">
+                    <h2>Dentist</h2>
+                    <p>Access professional tools and patient management</p>
+                </div>
+                <div class="role-card" onclick="selectRole('patient')">
+                    <h2>Patient</h2>
+                    <p>View your dental analysis and health records</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="auth-page" class="page">
         <div class="auth-content">
             <div class="auth-header">
+                <button class="auth-back-btn" onclick="showRoleSelectionPage()" title="Back">←</button>
                 <div class="auth-title-container">
                     <h1>Welcome Back</h1>
                 </div>
@@ -215,6 +234,347 @@
         </div>
     </div>
 
+<!-- PATIENT AUTH PAGE -->
+<div id="patient-auth-page" class="page">
+    <div class="auth-content">
+        <div class="auth-header">
+            <button class="auth-back-btn" onclick="showRoleSelectionPage()" title="Back">←</button>
+            <div class="auth-title-container">
+                <h1>Patient Portal</h1>
+            </div>
+        </div>
+        
+        <div class="auth-tab-container">
+            <button class="auth-tab-button active" onclick="openAuthTab('patient-login-tab')">Login</button>
+            <button class="auth-tab-button" onclick="openAuthTab('patient-signup-tab')">Sign Up</button>
+        </div>
+
+        <div id="patient-login-tab" class="auth-tab-content active">
+            <form id="patient-login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="patient-login-email">Email Address</label>
+                    <input type="email" id="patient-login-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="patient-login-password">Password</label>
+                    <div class="password-input-container">
+                        <input type="password" id="patient-login-password" name="password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('patient-login-password', this)">
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="auth-bottom-actions">
+                    <button type="submit" class="submit-button">Login</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="patient-signup-tab" class="auth-tab-content">
+            <form id="patient-signup-form" class="auth-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patient-signup-firstname">First Name</label>
+                        <input type="text" id="patient-signup-firstname" name="firstname" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patient-signup-lastname">Last Name</label>
+                        <input type="text" id="patient-signup-lastname" name="lastname" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="patient-signup-address">Address</label>
+                    <input type="text" id="patient-signup-address" name="address" required>
+                </div>
+                <div class="form-group">
+                    <label for="patient-signup-phone">Phone Number</label>
+                    <input type="tel" id="patient-signup-phone" name="phone" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patient-signup-age">Age</label>
+                        <input type="number" id="patient-signup-age" name="age" required min="1" max="150">
+                    </div>
+                    <div class="form-group">
+                        <label for="patient-signup-gender">Gender</label>
+                        <select id="patient-signup-gender" name="gender" required style="width: 100%; padding: 8px 10px; border: 1px solid rgba(135, 206, 235, 0.3); border-radius: 6px; font-size: 13px; background: rgba(255,255,255,0.05); color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; box-sizing: border-box; min-height: 35px;">
+                            <option value="" style="background: #0e2242; color: #ffffff;">Select Gender</option>
+                            <option value="Male" style="background: #0e2242; color: #ffffff;">Male</option>
+                            <option value="Female" style="background: #0e2242; color: #ffffff;">Female</option>
+                            <option value="Other" style="background: #0e2242; color: #ffffff;">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="patient-signup-email">Email Address</label>
+                    <input type="email" id="patient-signup-email" name="email" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="patient-signup-password">Password</label>
+                        <div class="password-input-container">
+                            <input type="password" id="patient-signup-password" name="password" required minlength="8">
+                            <button type="button" class="password-toggle" onclick="togglePassword('patient-signup-password', this)">
+                                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                        <small style="color: #6c757d; font-size: 12px; margin-top: 4px; display: block;">Minimum 8 characters</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="patient-signup-confirm-password">Confirm Password</label>
+                        <div class="password-input-container">
+                            <input type="password" id="patient-signup-confirm-password" name="confirm_password" required minlength="8">
+                            <button type="button" class="password-toggle" onclick="togglePassword('patient-signup-confirm-password', this)">
+                                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="auth-bottom-actions">
+                    <button type="submit" class="submit-button">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- PATIENT DASHBOARD PAGE -->
+<div id="patient-dashboard-page" class="page">
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo-container">
+                    <img src="Image/PerioDental_transparent and with text.png" alt="PerioDental Logo" class="sidebar-logo">
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item active" data-section="analysis">
+                        <a href="#" class="nav-link" onclick="showPatientDashboardSection('analysis')">
+                            <span class="nav-text">Analysis</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-section="history">
+                        <a href="#" class="nav-link" onclick="showPatientDashboardSection('history')">
+                            <span class="nav-text">History</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-section="account-settings">
+                        <a href="#" class="nav-link" onclick="showPatientDashboardSection('account-settings')">
+                            <span class="nav-text">Account Settings</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" onclick="showPatientLogoutConfirm(); return false;">
+                            <span class="nav-text">Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="main-content">
+            <div id="patient-analysis-section" class="dashboard-section active">
+                <div class="dashboard-header">
+                    <h1>Analysis</h1>
+                </div>
+                <div class="upload-checkup-content">
+                    <div class="upload-checkup-card">
+                        <div class="upload-icon-large">🩺</div>
+                        <h3>Start New Analysis</h3>
+                        <p>Choose the type of X-ray analysis</p>
+                        <div class="analysis-type-buttons">
+                            <button class="action-btn large" onclick="goToAnalysis('intraoral')">Intraoral</button>
+                            <button class="action-btn large" onclick="goToAnalysis('periapical')">Periapical</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="patient-account-settings-section" class="dashboard-section">
+                <div class="dashboard-header">
+                    <h1>Account Settings</h1>
+                </div>
+                <div class="account-settings-container">
+                    <div class="settings-card">
+                        <h2>Profile Information</h2>
+                        <div class="profile-info-display">
+                            <div class="info-row">
+                                <div class="info-item">
+                                    <label>First Name</label>
+                                    <p id="patient-display-firstname">-</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Last Name</label>
+                                    <p id="patient-display-lastname">-</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <label>Address</label>
+                                <p id="patient-display-address">-</p>
+                            </div>
+                            <div class="info-item">
+                                <label>Phone Number</label>
+                                <p id="patient-display-phone">-</p>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-item">
+                                    <label>Age</label>
+                                    <p id="patient-display-age">-</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Gender</label>
+                                    <p id="patient-display-gender">-</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <label>Email Address</label>
+                                <p id="patient-display-email">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h2>Update Profile Information</h2>
+                        <form id="patient-update-profile-form" class="settings-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="patient-settings-firstname">First Name</label>
+                                    <input type="text" id="patient-settings-firstname" name="firstname">
+                                </div>
+                                <div class="form-group">
+                                    <label for="patient-settings-lastname">Last Name</label>
+                                    <input type="text" id="patient-settings-lastname" name="lastname">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="patient-settings-address">Address</label>
+                                <input type="text" id="patient-settings-address" name="address">
+                            </div>
+                            <div class="form-group">
+                                <label for="patient-settings-phone">Phone Number</label>
+                                <input type="tel" id="patient-settings-phone" name="phone">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="patient-settings-age">Age</label>
+                                    <input type="number" id="patient-settings-age" name="age" min="1" max="150">
+                                </div>
+                                <div class="form-group">
+                                    <label for="patient-settings-gender">Gender</label>
+                                    <select id="patient-settings-gender" name="gender">
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="patient-settings-email">Email Address</label>
+                                <input type="email" id="patient-settings-email" name="email" required disabled>
+                                <small class="form-note">Email cannot be changed</small>
+                            </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn-update-profile">Update Profile</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="settings-card">
+                        <h2>Change Password</h2>
+                        <form id="patient-change-password-form" class="settings-form">
+                            <div class="form-group">
+                                <label for="patient-current-password">Current Password</label>
+                                <div class="password-input-container">
+                                    <input type="password" id="patient-current-password" name="current_password" required>
+                                    <button type="button" class="password-toggle" onclick="togglePassword('patient-current-password', this)">
+                                        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="patient-new-password">New Password</label>
+                                <div class="password-input-container">
+                                    <input type="password" id="patient-new-password" name="new_password" required minlength="8">
+                                    <button type="button" class="password-toggle" onclick="togglePassword('patient-new-password', this)">
+                                        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="patient-confirm-new-password">Confirm New Password</label>
+                                <div class="password-input-container">
+                                    <input type="password" id="patient-confirm-new-password" name="confirm_new_password" required minlength="8">
+                                    <button type="button" class="password-toggle" onclick="togglePassword('patient-confirm-new-password', this)">
+                                        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="settings-actions">
+                                <button type="submit" class="btn-update-profile">Change Password</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="settings-card danger-zone">
+                        <h2>Read before you Proceed!</h2>
+                        <p style="color: #666; margin-bottom: 20px;">Once you delete your account, there is no going back. Please be certain.</p>
+                        <button type="button" class="btn-danger" onclick="confirmDeletePatientAccount()">Delete Account</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="patient-history-section" class="dashboard-section">
+                <div class="dashboard-header">
+                    <h1>Analysis History</h1>
+                    <p>View your past dental analysis records</p>
+                </div>
+                <div class="section-panel">
+                    <div class="table-container">
+                        <table class="patient-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Detected Conditions</th>
+                                    <th>Confidence Level</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 40px; color: #6c757d;">
+                                        No analysis history found. Start an analysis to see your records here.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
     <div id="upload-page" class="page">
         <div class="upload-content">
             <div class="header-container">
@@ -288,8 +648,10 @@
             <div class="results-content" id="side-findings-content"></div>
             <div class="results-actions">
                 <button id="add-to-record-btn" class="btn-primary">Add to Patient Record</button>
+                <button id="save-to-history-btn" class="btn-primary" style="display:none;">Save to History</button>
                 <button id="periapical-analysis-btn" class="btn-secondary" style="display:none;">Periapical Analysis</button>
             </div>
+            <div id="ai-recommendation-container" class="ai-recommendation-container" style="display:none;"></div>
         </div>
     </div>
 
@@ -1010,5 +1372,96 @@
 
     <!-- Application JavaScript -->
     <script src="js/main.js?v=20251124025400"></script>
+    <script src="js/patient.js?v=20251205"></script>
+    <script src="js/patientHistory.js?v=20251206"></script>
+    <script src="js/patientHistoryComparison.js?v=20251215v2"></script>
+    <script src="js/patientComparisonCamera.js?v=20251215"></script>
+    <script src="js/ai_recommendation.js?v=20251210123700"></script>
+    
+    <!-- Patient comparison save handler - uses savePatientComparisonToDb() from patientHistoryComparison.js -->
+    <script>
+    document.addEventListener('click', function(e) {
+        var target = e.target;
+        // Handle patient comparison save button
+        if (target.id === 'patient-save-btn' || (target.tagName === 'BUTTON' && target.textContent.trim() === 'Save' && target.closest('#patient-upload-card, #patient-upload-actions'))) {
+            console.log('=== PATIENT SAVE BUTTON CLICKED ===');
+            e.preventDefault();
+            e.stopPropagation();
+            
+            if (!window.__tempComparisonImage) {
+                console.log('No temp image to save');
+                if (typeof showNotification === 'function') showNotification('Please upload an image first', 'error');
+                return;
+            }
+            
+            var historyId = window.currentViewedHistory ? window.currentViewedHistory._id : null;
+            console.log('History ID:', historyId);
+            console.log('Image data length:', window.__tempComparisonImage.length);
+            
+            if (!historyId) {
+                console.log('No history ID');
+                if (typeof showNotification === 'function') showNotification('No history item selected', 'error');
+                return;
+            }
+            
+            var imgData = window.__tempComparisonImage;
+            var url = 'http://localhost:5000/patient/history/' + historyId + '/comparison';
+            console.log('Posting to:', url);
+            
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ imageData: imgData })
+            })
+            .then(function(response) {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(function(data) {
+                console.log('Response data:', data);
+                if (data.status === 'success' && data.comparisonImage) {
+                    var dateObj = new Date(data.comparisonImage.dateCompared);
+                    var formattedDate = dateObj.getDate() + '/' + (dateObj.getMonth() + 1) + '/' + dateObj.getFullYear();
+                    
+                    if (!window.savedComparisonImages) window.savedComparisonImages = [];
+                    window.savedComparisonImages.push({
+                        id: data.comparisonImage.id,
+                        src: data.comparisonImage.imageData,
+                        date: formattedDate
+                    });
+                    
+                    var uploadCard = document.getElementById('patient-upload-card');
+                    if (uploadCard) {
+                        uploadCard.outerHTML = '<div class="compare-card" data-saved-comparison="' + data.comparisonImage.id + '"><div class="compare-header"><h3 style="text-align:center;width:100%;">Saved Comparison</h3></div><div class="img-frame"><img src="' + data.comparisonImage.imageData + '" style="max-width:100%;max-height:280px;object-fit:contain;"/></div><div class="compare-info"><div class="info-row"><strong>Date Compared:</strong><span>' + formattedDate + '</span></div></div><div style="text-align:center;margin-top:15px;"><button class="btn-secondary btn-discard" onclick="deletePatientComparisonFromDb(\'' + data.comparisonImage.id + '\')">Delete</button></div></div>';
+                        if (typeof createNewPatientUploadCard === 'function') createNewPatientUploadCard();
+                    }
+                    
+                    window.__tempComparisonImage = null;
+                    if (typeof showNotification === 'function') showNotification('Comparison image saved!', 'success');
+                } else {
+                    console.error('Save failed:', data.error);
+                    if (typeof showNotification === 'function') showNotification(data.error || 'Failed to save', 'error');
+                }
+            })
+            .catch(function(err) {
+                console.error('Fetch error:', err);
+                if (typeof showNotification === 'function') showNotification('Failed to save comparison image', 'error');
+            });
+        }
+        
+        // Handle patient comparison discard button
+        if (target.id === 'patient-discard-btn' || (target.tagName === 'BUTTON' && target.textContent.trim() === 'Discard' && target.closest('#patient-upload-card, #patient-upload-actions'))) {
+            e.preventDefault();
+            var dropzone = document.getElementById('patient-compare-dropzone');
+            if (dropzone) dropzone.innerHTML = '<div class="upload-icon">📁</div><p style="margin:8px 0 4px 0;font-weight:500;">Click to upload image or drag and drop</p><p style="font-size:13px;color:#999;margin:0;">PNG, JPG up to 16MB</p>';
+            var actions = document.getElementById('patient-upload-actions');
+            if (actions) actions.style.display = 'none';
+            var input = document.getElementById('history-comparison-upload');
+            if (input) input.value = '';
+            window.__tempComparisonImage = null;
+        }
+    }, true);
+    </script>
 </body>
 </html>

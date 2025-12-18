@@ -3,7 +3,7 @@
    ============================================ */
 
 /* Dashboard Page Styles */
-#dashboard-page {
+#dashboard-page, #patient-dashboard-page {
     background: linear-gradient(180deg, #e9f0f6, #dfe8f1);
     color: #223247;
     height: 100vh;
@@ -1501,6 +1501,8 @@
     flex: 0; /* keep content compact */
     padding: 10px 0;
     color: #555;
+    max-height: 400px;
+    overflow-y: auto;
     text-align: center;
 }
 
@@ -1775,7 +1777,6 @@
 
 .logo-container {
     margin-bottom: 50px;
-    animation: logoSlideIn 2s ease-out 0.5s both;
 }
 
 
@@ -1946,10 +1947,6 @@
     }
 }
 
-
-
-
-
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
@@ -1961,17 +1958,6 @@
     }
     to {
         opacity: 1;
-    }
-}
-
-@keyframes logoSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-50px) scale(0.8);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
     }
 }
 
@@ -2587,9 +2573,8 @@ table th {
     letter-spacing: 0.5px;
 }
 
-/* Action column header alignment */
 table th.action-header {
-    text-align: left;
+    text-align: right;
     padding-left: 20px;
     padding-right: 20px;
 }
@@ -2613,15 +2598,14 @@ table td {
     vertical-align: middle;
 }
 
-/* Action column buttons */
 table td.action-cell {
-    text-align: center;
+    text-align: right;
 }
 
 .action-buttons-group {
     display: flex;
     gap: 8px;
-    justify-content: center;
+    justify-content: flex-end;
     align-items: center;
 }
 
@@ -2629,8 +2613,8 @@ table td.action-cell {
 .btn-delete,
 .btn-edit {
     display: inline-flex;
-    align-items: right;
-    justify-content: right;
+    align-items: center;
+    justify-content: center;
     padding: 8px 20px;
     border: none;
     border-radius: 20px;
@@ -2764,7 +2748,9 @@ table td.action-cell {
 .settings-form input[type="text"],
 .settings-form input[type="email"],
 .settings-form input[type="tel"],
-.settings-form input[type="password"] {
+.settings-form input[type="password"],
+.settings-form input[type="number"],
+.settings-form select {
     width: 100%;
     padding: 14px 16px;
     border: 1px solid #dee2e6;
@@ -2779,7 +2765,9 @@ table td.action-cell {
 .settings-form input[type="text"]:focus,
 .settings-form input[type="email"]:focus,
 .settings-form input[type="tel"]:focus,
-.settings-form input[type="password"]:focus {
+.settings-form input[type="password"]:focus,
+.settings-form input[type="number"]:focus,
+.settings-form select:focus {
     outline: none;
     border-color: #87CEEB;
     box-shadow: 0 0 0 3px rgba(135, 206, 235, 0.15);

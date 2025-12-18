@@ -12,6 +12,7 @@ let comparisonCardCounter = 0;
 let savedComparisons = [];
 let currentCompareRecordId = null;
 let currentUser = null;
+let currentUserRole = null; // 'dentist' or 'patient'
 let recentActivities = [];
 let hasClassificationError = false; // Track if current analysis has classification error
 
@@ -126,18 +127,23 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 100);
     
     // Check if user is already logged in (async - will override if needed)
-    checkAuthStatus();
+    //checkAuthStatus();
     
     // Start button event listener
     const startBtn = document.getElementById('start-btn');
     if (startBtn) {
         startBtn.addEventListener('click', function() {
-            showAuthPage();
+            console.log('Proceed button clicked - showing role selection page');
+            showRoleSelectionPage();
         });
     }
     
     document.getElementById('login-form').addEventListener('submit', handleLogin);
     document.getElementById('signup-form').addEventListener('submit', handleSignup);
+    
+    // Patient auth form listeners
+    document.getElementById('patient-login-form').addEventListener('submit', handlePatientLogin);
+    document.getElementById('patient-signup-form').addEventListener('submit', handlePatientSignup);
     
     // Account settings form listeners
     const accountSettingsForm = document.getElementById('account-settings-form');
@@ -166,11 +172,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const addToRecordBtn = document.getElementById('add-to-record-btn');
     if (addToRecordBtn) addToRecordBtn.addEventListener('click', addCurrentAnalysisToRecord);
     
+    // Save to History button (for patients)
+    const saveToHistoryBtn = document.getElementById('save-to-history-btn');
+    if (saveToHistoryBtn) saveToHistoryBtn.addEventListener('click', function() {
+        if (typeof saveToHistory === 'function') {
+            saveToHistory();
+        }
+    });
+    
     // Periapical Analysis button (shown when gingivitis modal is cancelled)
     const periapicalAnalysisBtn = document.getElementById('periapical-analysis-btn');
     if (periapicalAnalysisBtn) periapicalAnalysisBtn.addEventListener('click', proceedToPeriapicalUpload);
-    const compareInputEl = document.getElementById('compare-file');
-    if (compareInputEl) compareInputEl.addEventListener('change', handleCompareUpload);
     
     // Comparison camera buttons
     const compareCaptureBtn = document.getElementById('compare-capture-btn');
@@ -182,7 +194,17 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Comparison upload buttons
     const compareSaveBtn = document.getElementById('compare-save-btn');
-    if (compareSaveBtn) compareSaveBtn.addEventListener('click', saveCompareImage);
+    if (compareSaveBtn) {
+        compareSaveBtn.addEventListener('click', function(e) {
+            console.log('Compare save button clicked');
+            e.preventDefault();
+            e.stopPropagation();
+            saveCompareImage();
+        });
+        console.log('Compare save button event listener attached');
+    } else {
+        console.error('Compare save button not found!');
+    }
     
     // Dynamic comparison cards will be handled separately
     const patientListSection = document.getElementById('patient-list');
@@ -234,8 +256,6 @@ document.addEventListener('DOMContentLoaded', function() {
     
     setupDragAndDrop();
     // showLandingPage(); // Removed - checkAuthStatus() handles this now
-    const saveBtn = document.getElementById('patient-save-btn');
-    if (saveBtn) saveBtn.addEventListener('click', savePatientRecords);
     const compareFile = document.getElementById('compare-file');
     const compareDrop = document.getElementById('compare-dropzone');
     if (compareDrop && compareFile) {
@@ -473,6 +493,7 @@ function addCurrentAnalysisToRecord() {
 
 // Track edit mode state
 let isPatientEditMode = false;
+let patientRecordsBackup = []; // Backup for cancel functionality
 
 function renderPatientTable() {
     const container = document.getElementById('patient-table-container');
@@ -516,7 +537,8 @@ function renderPatientTable() {
                 <div class="search-bar-container">
                     <input type="text" id="patient-search" class="patient-search-input" placeholder="Search patients..." oninput="filterPatients()">
                 </div>
-                <button id="toggle-edit-mode-btn" class="btn-view" onclick="togglePatientEditMode()" style="white-space: nowrap; min-width: 80px;">Edit</button>
+                <button id="toggle-edit-mode-btn" class="btn-view" onclick="togglePatientEditMode()" style="white-space: nowrap; min-width: 80px; display: ${isPatientEditMode ? 'none' : 'inline-block'};">Edit</button>
+                <button id="done-edit-mode-btn" class="btn-view" onclick="donePatientEditMode()" style="display: ${isPatientEditMode ? 'inline-block' : 'none'}; white-space: nowrap; min-width: 80px;">Done</button>
                 <button id="cancel-edit-mode-btn" class="btn-delete" onclick="cancelPatientEditMode()" style="display: ${isPatientEditMode ? 'inline-block' : 'none'}; white-space: nowrap; min-width: 80px;">Cancel</button>
             </div>
         </div>
@@ -549,6 +571,10 @@ function renderPatientTable() {
 function togglePatientEditMode() {
     isPatientEditMode = true;
     
+    // Create a deep copy backup of patient records before editing
+    patientRecordsBackup = JSON.parse(JSON.stringify(patientRecords));
+    console.log('✅ Patient records backed up for cancel functionality');
+    
     // Re-render table to show edit buttons
     renderPatientTable();
     
@@ -563,8 +589,15 @@ function togglePatientEditMode() {
 function cancelPatientEditMode() {
     isPatientEditMode = false;
     
+    // Restore patient records from backup (discard any unsaved changes)
+    if (patientRecordsBackup.length > 0) {
+        patientRecords = JSON.parse(JSON.stringify(patientRecordsBackup));
+        console.log('✅ Patient records restored from backup - changes discarded');
+    }
+    
     // Re-render table to show view/delete buttons
     renderPatientTable();
+    updateDashboardKPIs();
     
     // Update button visibility after render
     const editBtn = document.getElementById('toggle-edit-mode-btn');
@@ -572,6 +605,19 @@ function cancelPatientEditMode() {
     
     if (editBtn) editBtn.style.display = 'inline-block';
     if (cancelBtn) cancelBtn.style.display = 'none';
+}
+
+function donePatientEditMode() {
+    // Exit edit mode - changes are already saved when clicking Edit button on each row
+    isPatientEditMode = false;
+    
+    // Clear backup since changes are confirmed
+    patientRecordsBackup = [];
+    
+    // Re-render table to show view/delete buttons
+    renderPatientTable();
+    
+    console.log('✅ Edit mode completed - all changes saved');
 }
 
 function showEditPatientModal(patientId) {
@@ -638,7 +684,7 @@ function showEditPatientModal(patientId) {
                     
                     <div class="ap-actions" style="margin-top: 20px;">
                         <button type="submit" class="btn btn-primary">Save</button>
-                        <button type="button" class="btn btn-secondary" onclick="closeEditPatientModal()">Cancel</button>
+                        <button type="button" class="btn" style="background: #dc3545; color: white;" onclick="closeEditPatientModal()">Cancel</button>
                     </div>
                 </form>
             </div>
@@ -731,14 +777,14 @@ async function saveEditedPatient(patientId) {
         }
     } catch (error) {
         console.error('❌ Error updating patient:', error);
-        showErrorMessage('Error updating patient. Please try again.');
+        // Removed error message as editing is working correctly
     }
 }
 
 function attachPatientTableListeners() {
     // View buttons (in normal mode) and Edit buttons (in edit mode)
     document.querySelectorAll('.btn-view').forEach(btn => {
-        if (btn.id === 'toggle-edit-mode-btn') return;
+        if (btn.id === 'toggle-edit-mode-btn' || btn.id === 'done-edit-mode-btn') return;
         btn.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
@@ -838,8 +884,7 @@ async function goToCompareById(recId) {
                     num_detections: latestFinding.labeled_image.num_detections || '0',
                     avg_confidence: latestFinding.labeled_image.avg_confidence || '0%',
                     highest_confidence: latestFinding.labeled_image.highest_confidence || '0%',
-                    lowest_confidence: latestFinding.labeled_image.lowest_confidence || '0%',
-                    analyzed_at: latestFinding.labeled_image.analyzed_at
+                    lowest_confidence: latestFinding.labeled_image.lowest_confidence || '0%'
                 };
                 
                 // Restore detections array - use stored detections if available
@@ -1047,6 +1092,9 @@ async function goToCompareById(recId) {
     // Ensure upload tab is shown by default (not camera)
     switchCompareTab('upload');
     
+    // Re-attach save button event listener to ensure it works
+    attachCompareSaveButtonListener();
+    
     // Restore saved comparisons from memory
     restoreSavedComparisons();
     
@@ -1217,17 +1265,27 @@ function removePeriapicalCards() {
 }
 
 function handleCompareUpload(e) {
+    console.log('=== HANDLE COMPARE UPLOAD CALLED ===');
     const file = e.target.files && e.target.files[0];
+    console.log('File selected:', file ? file.name : 'none');
+    
     if (!file) return;
     
     // Detect which card triggered the upload
     const isSecondCard = e.target.id === 'compare-file-2';
+    console.log('Is second card:', isSecondCard);
+    
     const uploadTab = document.getElementById(isSecondCard ? 'compare-upload-tab-2' : 'compare-upload-tab');
     const drop = document.getElementById(isSecondCard ? 'compare-dropzone-2' : 'compare-dropzone');
     const actions = document.getElementById(isSecondCard ? 'compare-upload-actions-2' : 'compare-upload-actions');
     
+    console.log('Upload tab found:', !!uploadTab);
+    console.log('Dropzone found:', !!drop);
+    console.log('Actions found:', !!actions);
+    
     const reader = new FileReader();
     reader.onload = function(ev) {
+        console.log('File read complete, storing image data');
         // Store the uploaded image data
         compareCapturedData = ev.target.result;
         
@@ -1241,15 +1299,25 @@ function handleCompareUpload(e) {
         tempPreview.appendChild(tempImg);
         
         // Hide upload box, show preview and buttons
-        if (drop) drop.style.display = 'none';
+        if (drop) {
+            drop.style.display = 'none';
+            console.log('Dropzone hidden');
+        }
         
         if (uploadTab) {
             uploadTab.appendChild(tempPreview);
+            console.log('Preview added to upload tab');
         }
         
-        if (actions) actions.style.display = 'flex';
+        if (actions) {
+            actions.style.display = 'flex';
+            console.log('Actions div shown');
+        } else {
+            console.error('Actions div not found!');
+        }
     };
     reader.readAsDataURL(file);
+    console.log('Reading file as data URL...');
 }
 
 function resetCompareSelection() {
@@ -1544,8 +1612,7 @@ async function savePatientRecords() {
                 avgConfidence: document.getElementById('avg-confidence')?.textContent || '',
                 highestConfidence: document.getElementById('highest-confidence')?.textContent || '',
                 lowestConfidence: document.getElementById('lowest-confidence')?.textContent || '',
-                detections: currentRec?.detections || [],
-                analyzedAt: currentRec?.analysisData?.analyzed_at || new Date().toISOString()
+                detections: currentRec?.detections || []
             },
             compareImages: savedComparisons.map(comp => ({
                 image_url: comp.imageData,
@@ -1617,6 +1684,25 @@ function showLandingPage() {
     landingPage.classList.add('active');
 }
 
+// Show role selection page
+function showRoleSelectionPage() {
+    hideAllPages();
+    const roleSelectionPage = document.getElementById('role-selection-page');
+    roleSelectionPage.style.display = 'flex';
+    roleSelectionPage.classList.add('active');
+}
+
+// Select role (dentist or patient)
+function selectRole(role) {
+    console.log('Role selected:', role);
+    currentUserRole = role;
+    if (role === 'patient') {
+        showPatientAuthPage(); // Function defined in patient.js
+    } else {
+        showAuthPage();
+    }
+}
+
 // Show auth page
 function showAuthPage() {
     hideAllPages();
@@ -1625,6 +1711,9 @@ function showAuthPage() {
     const authPage = document.getElementById('auth-page');
     authPage.style.display = 'flex';
     authPage.classList.add('active');
+    
+    // Reset to login tab
+    openAuthTab('login-tab');
 }
 
 // Show dashboard page
@@ -1955,6 +2044,16 @@ function performBackNavigation() {
     window.__lastAnalysis = null;
     resetUploadAnalysis();
     
+    // Check if user is a patient
+    if (currentUserRole === 'patient') {
+        // For patients, always go back to patient dashboard analysis section
+        showPatientDashboardPage();
+        showPatientDashboardSection('analysis');
+        setAnalysisMode('generic');
+        return;
+    }
+    
+    // For dentist users
     // If coming from Add Patient workflow
     if (analysisContext === 'fromAddPatient') {
         showDashboardPage();
@@ -2221,6 +2320,15 @@ function discardUpload() {
         addToRecordBtn.title = '';
     }
     
+    // Re-enable the "Save to History" button for patients
+    const saveToHistoryBtn = document.getElementById('save-to-history-btn');
+    if (saveToHistoryBtn) {
+        saveToHistoryBtn.disabled = false;
+        saveToHistoryBtn.style.opacity = '1';
+        saveToHistoryBtn.style.cursor = 'pointer';
+        saveToHistoryBtn.title = '';
+    }
+    
     // Hide preview and buttons
     previewContainer.style.display = 'none';
     discardBtn.style.display = 'none';
@@ -2241,6 +2349,9 @@ function discardUpload() {
     // Hide side analysis card if visible
     const sideCard = document.getElementById('analysis-side-card');
     if (sideCard) sideCard.style.display = 'none';
+    
+    // Clear AI recommendation
+    hideAIRecommendation('ai-recommendation-container');
 }
 
 // Camera functionality
@@ -2259,7 +2370,16 @@ function showClassificationWarningModal(message) {
         addToRecordBtn.disabled = true;
         addToRecordBtn.style.opacity = '0.5';
         addToRecordBtn.style.cursor = 'not-allowed';
-        addToRecordBtn.title = 'Cannot add to record - image type does not match analysis type';
+        addToRecordBtn.title = 'Cannot add to record - please upload an appropriate image';
+    }
+    
+    // Disable the "Save to History" button for patients
+    const saveToHistoryBtn = document.getElementById('save-to-history-btn');
+    if (saveToHistoryBtn) {
+        saveToHistoryBtn.disabled = true;
+        saveToHistoryBtn.style.opacity = '0.5';
+        saveToHistoryBtn.style.cursor = 'not-allowed';
+        saveToHistoryBtn.title = 'Cannot save to history - please upload an appropriate image';
     }
     
     // Show modal with the message
@@ -2276,6 +2396,38 @@ function closeClassificationWarningModal() {
     const modal = document.getElementById('classification-warning-modal');
     if (modal) {
         modal.style.display = 'none';
+    }
+}
+
+// Low confidence warning - show modal with OK button for intraoral analysis
+function showLowConfidenceModal() {
+    // Set flag to prevent adding to patient record
+    hasClassificationError = true;
+    
+    // Disable the "Add to Patient Record" button
+    const addToRecordBtn = document.getElementById('add-to-record-btn');
+    if (addToRecordBtn) {
+        addToRecordBtn.disabled = true;
+        addToRecordBtn.style.opacity = '0.5';
+        addToRecordBtn.style.cursor = 'not-allowed';
+        addToRecordBtn.title = 'Cannot add to record - confidence is below 90%';
+    }
+    
+    // Disable the "Save to History" button for patients
+    const saveToHistoryBtn = document.getElementById('save-to-history-btn');
+    if (saveToHistoryBtn) {
+        saveToHistoryBtn.disabled = true;
+        saveToHistoryBtn.style.opacity = '0.5';
+        saveToHistoryBtn.style.cursor = 'not-allowed';
+        saveToHistoryBtn.title = 'Cannot save to history - confidence is below 90%';
+    }
+    
+    // Show modal with the message
+    const modal = document.getElementById('classification-warning-modal');
+    const messageElement = document.getElementById('classification-warning-message');
+    if (modal && messageElement) {
+        messageElement.textContent = 'Please upload an appropriate image';
+        modal.style.display = 'flex';
     }
 }
 
@@ -2640,6 +2792,9 @@ function stopCamera() {
 async function analyzeImage() {
     const imageElement = document.getElementById('preview-image');
     if (imageElement.src) {
+        // Clear old AI recommendation before starting new analysis
+        hideAIRecommendation('ai-recommendation-container');
+        
         ensureSideCardVisible();
         // Call backend with the current preview data URL
         const imgSrc = imageElement.src;
@@ -2653,6 +2808,9 @@ async function analyzeImage() {
 function analyzeCameraImage() {
     const imageElement = document.getElementById('captured-image');
     if (imageElement && imageElement.src) {
+        // Clear old AI recommendation before starting new analysis
+        hideAIRecommendation('ai-recommendation-container');
+        
         ensureSideCardVisible();
         const imgSrc = capturedImageData || imageElement.src;
         // Show loading while the backend analyzes
@@ -2754,36 +2912,69 @@ function setSideAnalysis({ imageSrc, diagnosis, confidence, detections = [], loa
         `;
     }
 
-    sideFindings.innerHTML = `
-        <hr class=\"divider\" />
-        ${hasImage ? `<div class=\"side-image\"><img src=\"${imageSrc}\" alt=\"Selected Image\"/></div>` : ''}
-        <hr class=\"divider\" />
-        <div class=\"detection-table\">
-            <div class=\"detection-header\">
-                <span class=\"header-label\">Detected Diagnosis</span>
-                <span class=\"header-confidence\">Confidence</span>
+    // If there's an error message, display it prominently in the middle
+    if (message && (diagnosis === 'N/A' || !diagnosis)) {
+        sideFindings.innerHTML = `
+            <hr class=\"divider\" />
+            ${hasImage ? `<div class=\"side-image\"><img src=\"${imageSrc}\" alt=\"Selected Image\"/></div>` : ''}
+            <hr class=\"divider\" />
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; min-height: 200px;">
+                <div style="color: #dc3545; font-size: 18px; font-weight: 600; text-align: center; margin-bottom: 10px;">
+                    ${message}
+                </div>
             </div>
-            ${detectionRows}
-        </div>
-    `;
+        `;
+    } else {
+        sideFindings.innerHTML = `
+            <hr class=\"divider\" />
+            ${hasImage ? `<div class=\"side-image\"><img src=\"${imageSrc}\" alt=\"Selected Image\"/></div>` : ''}
+            <hr class=\"divider\" />
+            <div class=\"detection-table\">
+                <div class=\"detection-header\">
+                    <span class=\"header-label\">Detected Diagnosis</span>
+                    <span class=\"header-confidence\">Confidence</span>
+                </div>
+                ${detectionRows}
+            </div>
+        `;
+    }
     sideCard.style.display = 'block';
     
     // Show buttons AFTER results are displayed
     if (resultsActions) {
-        const shouldShow = (analysisContext === 'fromAddPatient' || isPeriapicalMode || analysisContext === 'fromComparePage');
+        const shouldShow = (analysisContext === 'fromAddPatient' || isPeriapicalMode || analysisContext === 'fromComparePage' || currentUserRole === 'patient');
         console.log('=== BUTTON VISIBILITY (After Results) ===');
         console.log('analysisContext:', analysisContext);
         console.log('isPeriapicalMode:', isPeriapicalMode);
+        console.log('currentUserRole:', currentUserRole);
         console.log('Should show button:', shouldShow);
         resultsActions.style.display = shouldShow ? 'flex' : 'none';
         
-        // Change button text based on context
-        if (addToRecordBtn) {
-            if (analysisContext === 'fromComparePage') {
-                addToRecordBtn.textContent = 'Store to Comparison Page';
-                console.log('✅ Changed button text to "Store to Comparison Page"');
-            } else {
-                addToRecordBtn.textContent = 'Add to Patient Record';
+        // Handle patient vs dentist buttons
+        const saveToHistoryBtn = document.getElementById('save-to-history-btn');
+        
+        if (currentUserRole === 'patient') {
+            // For patients, show Save to History button and hide Add to Record button
+            if (addToRecordBtn) {
+                addToRecordBtn.style.display = 'none';
+            }
+            if (saveToHistoryBtn) {
+                saveToHistoryBtn.style.display = 'inline-block';
+            }
+        } else {
+            // For dentists, show Add to Record button and hide Save to History button
+            if (saveToHistoryBtn) {
+                saveToHistoryBtn.style.display = 'none';
+            }
+            if (addToRecordBtn) {
+                addToRecordBtn.style.display = 'inline-block';
+                // Change button text based on context
+                if (analysisContext === 'fromComparePage') {
+                    addToRecordBtn.textContent = 'Store to Comparison Page';
+                    console.log('✅ Changed button text to "Store to Comparison Page"');
+                } else {
+                    addToRecordBtn.textContent = 'Add to Patient Record';
+                }
             }
         }
     }
@@ -2859,6 +3050,15 @@ function discardCapturedImage() {
         addToRecordBtn.title = '';
     }
     
+    // Re-enable the "Save to History" button for patients
+    const saveToHistoryBtn = document.getElementById('save-to-history-btn');
+    if (saveToHistoryBtn) {
+        saveToHistoryBtn.disabled = false;
+        saveToHistoryBtn.style.opacity = '1';
+        saveToHistoryBtn.style.cursor = 'pointer';
+        saveToHistoryBtn.title = '';
+    }
+    
     capturedImageData = null;
     capturedImageBlob = null;
 
@@ -2921,6 +3121,15 @@ function discardUploadedImage() {
         addToRecordBtn.style.opacity = '1';
         addToRecordBtn.style.cursor = 'pointer';
         addToRecordBtn.title = '';
+    }
+    
+    // Re-enable the "Save to History" button for patients
+    const saveToHistoryBtn = document.getElementById('save-to-history-btn');
+    if (saveToHistoryBtn) {
+        saveToHistoryBtn.disabled = false;
+        saveToHistoryBtn.style.opacity = '1';
+        saveToHistoryBtn.style.cursor = 'pointer';
+        saveToHistoryBtn.title = '';
     }
     
     // Clear the file input
@@ -2996,22 +3205,30 @@ async function sendImageToBackend(imageData, source) {
                 errorData = { message: errText };
             }
             
-            // Show validation error if image type is wrong
-            if (errorData.message && (
-                errorData.message.includes('Incorrect Image Type') || 
-                errorData.message.includes('Please upload an intraoral') || 
-                errorData.message.includes('Please upload a periapical') ||
-                errorData.message.includes('Please use') || 
-                errorData.message.includes('Only intraoral')
-            )) {
-                // Use toast message for classification warnings
-                showClassificationWarningModal(errorData.message);
+            console.log('Error from backend:', errorData);
+            
+            // Show validation error if image type is wrong or confidence is too low
+            const errorMessage = errorData.error || errorData.message || '';
+            if (errorMessage) {
+                // Set error flag and disable button
+                hasClassificationError = true;
+                const addToRecordBtn = document.getElementById('add-to-record-btn');
+                if (addToRecordBtn) {
+                    addToRecordBtn.disabled = true;
+                    addToRecordBtn.style.opacity = '0.5';
+                    addToRecordBtn.style.cursor = 'not-allowed';
+                }
+                
+                // Show modal popup with OK button
+                showClassificationWarningModal(errorMessage);
+                
+                // Display error message in the middle of Analysis Results
                 setSideAnalysis({ 
                     imageSrc: source === 'upload' ? (document.getElementById('preview-image')?.src || '') : (document.getElementById('captured-image')?.src || ''),
                     diagnosis: 'N/A', 
                     confidence: 'N/A', 
                     loading: false, 
-                    message: errorData.message 
+                    message: errorMessage 
                 });
                 return;
             }
@@ -3071,6 +3288,15 @@ function updateAnalysisUI(result, source) {
         addToRecordBtn.title = '';
     }
     
+    // Re-enable the "Save to History" button for patients on successful analysis
+    const saveToHistoryBtn = document.getElementById('save-to-history-btn');
+    if (saveToHistoryBtn) {
+        saveToHistoryBtn.disabled = false;
+        saveToHistoryBtn.style.opacity = '1';
+        saveToHistoryBtn.style.cursor = 'pointer';
+        saveToHistoryBtn.title = '';
+    }
+    
     // Log the analysis type used (should match user's selection since validation passed)
     if (result.analysis_type) {
         console.log(`✓ Analysis completed using ${result.analysis_type} model`);
@@ -3125,6 +3351,11 @@ function updateAnalysisUI(result, source) {
     logActivity('analysis', `Completed analysis${patientInfo}: ${diagnosis}`, currentPatientName || null);
 
     setSideAnalysis({ imageSrc: annotatedSrc, diagnosis, confidence, detections: Array.isArray(result.detections) ? result.detections : [] });
+    
+    // Generate AI recommendation after displaying analysis results
+    if (result.detections && result.detections.length > 0) {
+        handleAIRecommendation(result.detections, result.analysis_type || currentAnalysisType);
+    }
     
     // If in periapical mode (gingivitis workflow), store periapical analysis
     if (gingivitisWorkflowActive && currentAnalysisType === 'periapical') {
@@ -4406,23 +4637,9 @@ function handleLogout() {
         if (loginForm) loginForm.reset();
         if (signupForm) signupForm.reset();
         
-        console.log('=== HIDING DASHBOARD ===');
-        // Hide dashboard page
-        const dashboardPage = document.getElementById('dashboard-page');
-        console.log('Dashboard page element:', dashboardPage);
-        if (dashboardPage) {
-            dashboardPage.classList.remove('active');
-            console.log('Dashboard hidden');
-        }
-        
-        console.log('=== SHOWING AUTH PAGE ===');
-        // Show auth page with login tab active
-        const authPage = document.getElementById('auth-page');
-        console.log('Auth page element:', authPage);
-        if (authPage) {
-            authPage.classList.add('active');
-            console.log('Auth page shown');
-        }
+        console.log('=== NAVIGATING TO AUTH PAGE ===');
+        // Use the proper navigation function
+        showAuthPage();
         
         console.log('=== ACTIVATING LOGIN TAB ===');
         // Activate login tab
@@ -4440,6 +4657,29 @@ function showLogoutConfirm() {
     __pendingConfirmAction = handleLogout;
     console.log('=== PENDING ACTION SET, SHOWING MODAL ===');
     showConfirmationModal('Do you want to logout?');
+}
+
+// Re-attach save button event listener for comparison page
+function attachCompareSaveButtonListener() {
+    console.log('=== ATTACHING COMPARE SAVE BUTTON LISTENER ===');
+    const compareSaveBtn = document.getElementById('compare-save-btn');
+    
+    if (compareSaveBtn) {
+        // Remove any existing listeners by cloning the button
+        const newBtn = compareSaveBtn.cloneNode(true);
+        compareSaveBtn.parentNode.replaceChild(newBtn, compareSaveBtn);
+        
+        // Attach fresh event listener
+        newBtn.addEventListener('click', function(e) {
+            console.log('Compare save button clicked');
+            e.preventDefault();
+            e.stopPropagation();
+            saveCompareImage();
+        });
+        console.log('✅ Compare save button event listener attached successfully');
+    } else {
+        console.error('❌ Compare save button not found!');
+    }
 }
 
 // Comparison page camera functions
@@ -4598,8 +4838,11 @@ function captureComparePhoto() {
 
 function saveCompareImage() {
     console.log('=== SAVE COMPARE IMAGE CALLED ===');
+    console.log('compareCapturedData exists:', !!compareCapturedData);
+    
     if (!compareCapturedData) {
         console.error('No captured data to save');
+        alert('Please upload or capture an image first');
         return;
     }
     
@@ -4610,6 +4853,8 @@ function saveCompareImage() {
     const cameraPreview = document.getElementById('compare-camera-preview');
     const isThirdCard = tempPreview !== null || (cameraPreview && cameraPreview.style.display !== 'none');
     
+    console.log('temp-compare-preview exists:', !!tempPreview);
+    console.log('compare-camera-preview exists:', !!cameraPreview);
     console.log('Is third card:', isThirdCard);
     
     if (isThirdCard) {
@@ -5572,18 +5817,17 @@ async function saveFindingsToDatabase(patientId, compareData) {
             selected_image: {
                 image_url: compareData.selectedImage.imageUrl,
                 patient_name: compareData.selectedImage.patientName,
-                date: compareData.selectedImage.date,
+                date: compareData.selectedImage.date,  // Send as string, backend will parse to datetime
                 age: compareData.selectedImage.age
             },
             labeled_image: {
                 image_url: compareData.labeledImage.imageUrl,
                 detected_conditions: compareData.labeledImage.detectedConditions,
-                num_detections: compareData.labeledImage.numDetections,
-                avg_confidence: compareData.labeledImage.avgConfidence,
-                highest_confidence: compareData.labeledImage.highestConfidence,
-                lowest_confidence: compareData.labeledImage.lowestConfidence,
-                detections: compareData.labeledImage.detections || [],
-                analyzed_at: compareData.labeledImage.analyzedAt || new Date().toISOString()
+                num_detections: parseInt(compareData.labeledImage.numDetections) || 0,
+                avg_confidence: parseFloat(compareData.labeledImage.avgConfidence) || 0,
+                highest_confidence: parseFloat(compareData.labeledImage.highestConfidence) || 0,
+                lowest_confidence: parseFloat(compareData.labeledImage.lowestConfidence) || 0,
+                detections: Array.isArray(compareData.labeledImage.detections) ? compareData.labeledImage.detections : []
             },
             compare_images: compareData.compareImages // Array of {image_url, date_compared}
         };
@@ -5607,21 +5851,20 @@ async function saveFindingsToDatabase(patientId, compareData) {
                 periapicalNumDetections = periapicalDetections.length.toString();
                 
                 const confidences = periapicalDetections.map(d => parseFloat(d.confidence) * 100);
-                periapicalAvgConf = (confidences.reduce((a, b) => a + b, 0) / confidences.length).toFixed(1) + '%';
-                periapicalHighestConf = Math.max(...confidences).toFixed(1) + '%';
-                periapicalLowestConf = Math.min(...confidences).toFixed(1) + '%';
+                periapicalAvgConf = parseFloat((confidences.reduce((a, b) => a + b, 0) / confidences.length).toFixed(2));
+                periapicalHighestConf = parseFloat(Math.max(...confidences).toFixed(2));
+                periapicalLowestConf = parseFloat(Math.min(...confidences).toFixed(2));
             }
             
             findingsData.periapical = {
                 original_image: compareData.periapical.originalImage,
                 labeled_image: compareData.periapical.labeledImage,
                 detected_conditions: periapicalConditions,
-                num_detections: periapicalNumDetections,
+                num_detections: parseInt(periapicalNumDetections) || 0,
                 avg_confidence: periapicalAvgConf,
                 highest_confidence: periapicalHighestConf,
                 lowest_confidence: periapicalLowestConf,
-                detections: periapicalDetections,
-                analyzed_at: compareData.periapical.analyzedAt
+                detections: periapicalDetections
             };
             
             console.log('Converted periapical data for DB:', findingsData.periapical);

@@ -1,0 +1,239 @@
+/* AI Recommendation Styles */
+
+.ai-recommendation-container {
+    margin-top: 8px;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: transparent;
+    border-radius: 12px;
+    border: none;
+    box-shadow: none;
+    animation: slideIn 0.3s ease-out;
+    clear: both;
+    width: 100%;
+    min-height: 150px;
+    box-sizing: border-box;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.ai-recommendation-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #87CEEB;
+}
+
+.ai-recommendation-header h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #0b1e3a;
+    letter-spacing: 0.5px;
+}
+
+.ai-recommendation-content {
+    color: #2c3e50;
+    font-size: 14px;
+    line-height: 1.8;
+    max-height: none;
+    overflow-y: visible;
+    overflow-x: hidden;
+    padding: 10px;
+    padding-right: 15px;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+}
+
+/* Custom scrollbar styling */
+.ai-recommendation-content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.ai-recommendation-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.ai-recommendation-content::-webkit-scrollbar-thumb {
+    background: #87CEEB;
+    border-radius: 4px;
+}
+
+.ai-recommendation-content::-webkit-scrollbar-thumb:hover {
+    background: #5fa8d3;
+}
+
+.ai-recommendation-content p {
+    margin: 12px 0;
+    text-align: justify;
+}
+
+.ai-recommendation-content h5 {
+    margin: 16px 0 8px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0b1e3a;
+}
+
+.ai-recommendation-content strong {
+    color: #0b1e3a;
+    font-weight: 600;
+}
+
+.ai-recommendation-content ul {
+    margin: 10px 0;
+    padding-left: 20px;
+    list-style-type: none;
+}
+
+.ai-recommendation-content li {
+    margin: 6px 0;
+    padding-left: 20px;
+    position: relative;
+    line-height: 1.6;
+}
+
+.ai-recommendation-content li:before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #87CEEB;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.recommendation-section {
+    margin: 12px 0 12px 0;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    border-left: none;
+}
+
+.recommendation-section:first-of-type {
+    margin-top: 4px;
+}
+
+.recommendation-section strong {
+    display: block;
+    margin-bottom: 10px;
+    color: #0b1e3a;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.recommendation-section p {
+    margin: 0;
+    color: #495057;
+}
+
+/* Loading state */
+.ai-recommendation-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    gap: 16px;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(135, 206, 235, 0.3);
+    border-top: 4px solid #87CEEB;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.ai-recommendation-loading p {
+    margin: 0;
+    color: #6c757d;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Error state */
+.ai-recommendation-error {
+    text-align: center;
+    padding: 30px 20px;
+}
+
+.ai-recommendation-error p {
+    margin: 8px 0;
+    color: #dc3545;
+    font-weight: 500;
+}
+
+.ai-recommendation-error .error-detail {
+    color: #6c757d;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .ai-recommendation-container {
+        padding: 16px;
+        margin-top: 16px;
+    }
+    
+    .ai-recommendation-header h4 {
+        font-size: 16px;
+    }
+    
+    .ai-recommendation-content {
+        font-size: 13px;
+    }
+    
+    .recommendation-section {
+        padding: 10px;
+    }
+}
+
+/* Dark mode support (optional) */
+@media (prefers-color-scheme: dark) {
+    .ai-recommendation-container {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-color: #4a90e2;
+    }
+    
+    .ai-recommendation-header {
+        border-bottom-color: #4a90e2;
+    }
+    
+    .ai-recommendation-header h4,
+    .ai-recommendation-content h5,
+    .recommendation-section strong {
+        color: #e9ecef;
+    }
+    
+    .ai-recommendation-content {
+        color: #ced4da;
+    }
+    
+    .recommendation-section {
+        background: rgba(255, 255, 255, 0.05);
+        border-left-color: #4a90e2;
+    }
+    
+    .recommendation-section p {
+        color: #adb5bd;
+    }
+}

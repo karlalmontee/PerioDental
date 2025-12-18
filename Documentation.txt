@@ -1,0 +1,590 @@
+PerioDental Web Application - Full Documentation
+
+Last Updated: 2025-12-15
+
+============================================================
+1) OVERVIEW
+============================================================
+PerioDental is a full-stack web application for:
+- Dentist workflow: patient management + periodontal condition analysis from dental X-ray images.
+- Patient workflow: a patient portal for running analysis and viewing/saving their analysis history.
+- AI Recommendation workflow: uses Google Gemini to generate patient-friendly recommendations based on detected conditions.
+
+The application is implemented as a single Flask server that:
+- Serves the frontend (static HTML/CSS/JS)
+- Exposes REST-style API endpoints
+- Connects to MongoDB for persistence
+- Loads YOLOv8 models (Ultralytics) for image classification and detection/segmentation
+
+============================================================
+2) TECH STACK
+============================================================
+Backend
+- Language: Python (3.8+ recommended)
+- Web framework: Flask 2.3.3
+- CORS: Flask-CORS 4.0.0 (credentials-enabled)
+- Password hashing: bcrypt 4.1.2
+- Database: MongoDB via PyMongo 4.6.0
+- Image processing: OpenCV (opencv-python 4.8.1.78), Pillow 10.0.1, NumPy 1.24.3
+- AI Recommendations: google-generativeai 0.8.3 (Gemini API)
+- ML/Computer Vision Models (required for analysis):
+  - ultralytics (YOLOv8)
+  - torch / torchvision
+
+Frontend
+- Plain HTML/CSS/JavaScript (no React/Vue/Angular)
+- Uses Fetch API to call backend endpoints
+- Uses browser camera APIs (getUserMedia) for capturing images
+
+============================================================
+3) PROJECT STRUCTURE (HIGH-LEVEL)
+============================================================
+Root
+- app.py
+  - Creates the Flask app instance using the factory pattern (backend.create_app)
+  - Includes a /health endpoint
+- run.py
+  - Alternate entry point that imports app and runs Flask
+- requirements.txt
+  - Base Python dependencies (note: does not include ultralytics/torch)
+- requirements_full.txt
+  - Full dependency list (includes ultralytics, torch, torchvision)
+- models/
+  - YOLO model weights (.pt files)
+- backend/
+  - Flask application package: configuration, database, model loading, blueprints
+- Global Style/
+  - Frontend static assets:
+    - index.html
+    - css/
+    - js/
+- Image/
+  - Image assets and server-side upload storage
+  - Image/captured image/ is used as the UPLOAD_FOLDER
+
+============================================================
+4) SETUP & RUN INSTRUCTIONS
+============================================================
+4.1 Prerequisites
+- Python 3.8+
+- MongoDB Community Server running locally
+- Recommended: create and use a virtual environment
+
+4.2 Install dependencies
+Option A (recommended, includes ML dependencies):
+- pip install -r requirements_full.txt
+
+Option B (minimal, will NOT run YOLO inference endpoints):
+- pip install -r requirements.txt
+
+4.3 MongoDB
+Default backend config uses:
+- MongoDB URI: mongodb://localhost:27017/
+- Database: PerioDental_db
+
+Make sure MongoDB is running before starting the Flask app.
+
+4.4 Start the application
+From the project root:
+- python app.py
+or
+- python run.py
+
+The app listens on:
+- http://localhost:5000
+
+4.5 Open the UI
+Visit:
+- http://localhost:5000/
+
+============================================================
+5) BACKEND ARCHITECTURE
+============================================================
+5.1 Entry point & app factory
+- backend/__init__.py defines create_app()
+- app.py imports create_app() and creates app
+
+create_app() responsibilities:
+- Configure Flask app (upload folder, session settings)
+- Enable CORS with credentials
+- Initialize MongoDB connection
+- Load YOLO models and warm them up
+- Register blueprints (API route modules)
+- Serve static files for the frontend
+
+5.2 Configuration
+File: backend/config.py
+Key settings:
+- BASE_DIR: project root
+- UPLOAD_FOLDER: Image/captured image
+- ALLOWED_EXTENSIONS: png, jpg, jpeg, gif, bmp
+- MAX_CONTENT_LENGTH: 16 MB
+- SECRET_KEY: hardcoded placeholder (should be replaced in production)
+- CORS_ORIGINS: ['http://localhost:5000', 'http://127.0.0.1:5000']
+- MongoDB config (URI, DB name, timeout)
+- Model paths
+
+5.3 Database layer
+File: backend/database.py
+- Connects to MongoDB via MongoClient
+- Initializes global references to collections
+- Creates indexes
+- Exposes get_db() and get_collections()
+
+Collections created/used:
+- dentist
+- patient
+- findings
+- patient_account
+- patient_history
+
+5.4 Model layer
+File: backend/models.py
+- Loads YOLO models at startup (global model variables)
+- Performs warm-up inference on dummy image
+- Exposes get_models() for endpoints
+
+5.5 Blueprints (route modules)
+Folder: backend/blueprints/
+- auth.py
+- patients.py
+- analysis.py
+- findings.py
+- patient_auth.py
+- patient_history.py
+- ai_recommendation.py
+
+============================================================
+6) DATABASE (MONGODB) DATA MODEL
+============================================================
+6.1 dentist collection
+Created in: backend/database.py as db['dentist']
+Indexes:
+- email (unique)
+
+Typical document fields:
+- email
+- password (bcrypt hash string; legacy/plain strings may exist)
+- firstname
+- lastname
+- clinic
+- phone
+- created_at
+- updated_at
+
+6.2 patient collection
+Created in: backend/database.py as db['patient']
+Indexes:
+- dentist_name
+
+Typical document fields:
+- dentist_name (derived from dentist firstname/lastname)
+- firstname
+- lastname
+- age
+- gender
+- dob
+- date_checkup
+- diagnosis
+- confidence
+- created_at
+- updated_at
+
+6.3 findings collection
+Created in: backend/database.py as db['findings']
+Indexes:
+- patient_id
+- dentist_name
+
+Typical document fields:
+- dentist_name
+- patient_id (string of MongoDB ObjectId from patient collection)
+- selected_image: { image_url, patient_name, date, age }
+- labeled_image: { image_url, detected_conditions, num_detections, avg_confidence, highest_confidence, lowest_confidence, detections[] }
+- compare_images: array of { image_url, date_compared }
+- periapical (optional): { original_image, labeled_image, detected_conditions, num_detections, avg_confidence, highest_confidence, lowest_confidence, detections[] }
+- created_at
+- updated_at
+
+6.4 patient_account collection
+Created in: backend/database.py as db['patient_account']
+Indexes:
+- email (unique)
+
+Typical document fields:
+- email
+- password (bcrypt hash string; legacy/plain strings may exist)
+- firstname
+- lastname
+- address
+- phone
+- age
+- gender
+- created_at
+- updated_at
+
+6.5 patient_history collection
+Created in: backend/database.py as db['patient_history']
+Indexes:
+- patient_email
+- date
+
+Typical document fields:
+- patient_email
+- date (ISO string)
+- diagnosis (string)
+- confidence
+- analysisType (intraoral/periapical)
+- originalImageUrl
+- annotatedImageUrl
+- detections: [{ label, confidence }]
+- compareImages: [{ _id, imageData, dateCompared, addedAt }]
+- notes (optional)
+- created_at
+
+============================================================
+7) ML MODEL INTEGRATION (YOLO)
+============================================================
+7.1 Model files
+Configured in backend/config.py:
+- INTRAORAL_MODEL_PATH = models/latest_intraoral.pt
+- PERIAPICAL_MODEL_PATH = models/FineTune_MyPeriapical.pt
+- CLASSIFICATION_MODEL_PATH = models/YoloV8n-cls_Classification.pt
+
+Note:
+- models/classification.pt and models/periapical2.pt exist in the repo but are NOT referenced by backend/config.py, so they are effectively unused by the running application.
+
+7.2 Loading and warm-up
+On server startup (backend/__init__.py):
+- load_models(...) is called
+- warmup_models() runs a tiny dummy prediction to reduce first-request latency
+
+7.3 Image classification flow (validation)
+Endpoint: POST /classify-image
+File: backend/blueprints/analysis.py
+Purpose:
+- Classifies an image as intraoral, periapical, or invalid
+- Uses the YOLO classification model
+
+7.4 Full analysis flow (classification + detection)
+Endpoint: POST /analyze
+File: backend/blueprints/analysis.py
+High-level steps:
+1) Receive image file (multipart/form-data)
+2) Read requested analysis_type (intraoral or periapical)
+3) Run classification first to validate:
+   - Reject if classified as invalid or confidence below CLASSIFICATION_THRESHOLD (0.60)
+   - Reject if user requested intraoral but the model says periapical (and vice versa)
+4) Choose the correct detection model based on analysis_type
+5) Run YOLO detection/segmentation
+   - Inference parameters include:
+     - conf_used = 0.25
+     - imgsz_used = 640
+     - iou_threshold = 0.45
+   - A second post-filter is applied for displayed detections:
+     - DETECTION_THRESHOLD = 0.80 (only show detections >= 80% confidence)
+6) Generate annotated output image
+   - If the YOLO result contains segmentation masks, the app overlays masks and draws boxes
+   - Otherwise, it draws bounding boxes
+7) Save both original and annotated images to UPLOAD_FOLDER
+8) Return JSON:
+   - diagnosis (top detection)
+   - detections (filtered list)
+   - original_image_url
+   - annotated_image_url
+
+7.5 Output storage and serving
+- Saved files are written to backend/config.py UPLOAD_FOLDER (Image/captured image)
+- Served by Flask route:
+  - GET /uploads/<filename>
+
+7.6 Performance and memory
+- After inference, the code attempts GPU cache cleanup (torch.cuda.empty_cache) and Python GC.
+
+============================================================
+8) GEMINI AI RECOMMENDATION INTEGRATION
+============================================================
+8.1 What it does
+After YOLO detection, the frontend can request a text recommendation from Gemini based on:
+- Detected conditions (labels)
+- Confidence values
+- analysis_type (intraoral/periapical)
+
+8.2 Backend implementation
+- Endpoint: POST /api/ai-recommendation
+  - File: backend/blueprints/ai_recommendation.py
+  - Calls GeminiService.generate_recommendation()
+
+- Service: backend/services/gemini_service.py
+  - Configures google.generativeai
+  - Attempts to initialize a working model from a priority list:
+    - gemini-1.5-flash
+    - gemini-1.5-pro
+    - gemini-pro
+    - gemini-1.5-flash-latest
+    - gemini-1.5-pro-latest
+  - If model initialization fails, it raises an exception containing the last error.
+
+8.3 API key (IMPORTANT)
+Current code location:
+- backend/blueprints/ai_recommendation.py defines a GEMINI_API_KEY constant.
+
+Security recommendation:
+- Do NOT commit real API keys into source control.
+- Move the API key to an environment variable (example: GEMINI_API_KEY) and load it via os.environ.
+- If a key was ever committed, rotate it in Google Cloud Console immediately.
+
+Required Google Cloud configuration:
+- Enable the Generative Language API:
+  https://console.cloud.google.com/apis/library/generativelanguage.googleapis.com
+
+8.4 Recommendation prompt format
+GeminiService builds a structured prompt asking for:
+1. Condition Overview
+2. Daily Care Recommendations
+3. Treatment Recommendations
+4. Preventive Measures
+5. When to See a Dentist
+
+The service includes strict formatting rules to return plain text (no markdown).
+
+============================================================
+9) FRONTEND ARCHITECTURE
+============================================================
+9.1 Where the frontend lives
+- Global Style/index.html
+- Global Style/css/
+- Global Style/js/
+
+The frontend is served directly by Flask as static files:
+- backend/__init__.py sets static_folder='../Global Style'
+- / returns index.html
+- A catch-all route serves other assets (css/js/Image/Logo/etc.)
+
+9.2 Key frontend modules
+- Global Style/js/main.js
+  - Main dentist flow UI logic
+  - Upload/camera capture
+  - Calls /analyze
+  - Calls /save-patient, /get-patients, /save-findings, /get-findings, /update-findings-comparisons, /update-periapical, etc.
+
+- Global Style/js/patient.js
+  - Patient portal login/signup/profile management
+  - Calls /patient/* endpoints
+
+- Global Style/js/patientHistory.js
+  - Patient history list and save-to-history flow
+  - Calls /patient/history endpoints
+
+- Global Style/js/patientHistoryComparison.js + patientComparisonCamera.js
+  - Patient history item view + comparison image upload/camera
+  - Calls /patient/history/<id>/comparison endpoints
+
+- Global Style/js/ai_recommendation.js
+  - Calls POST http://localhost:5000/api/ai-recommendation
+  - Formats and renders recommendation text
+
+9.3 Client-server session handling
+- The frontend uses fetch(..., credentials: 'include') for authenticated routes.
+- The backend sets session cookies (Flask session) and CORS is configured to support credentials.
+
+============================================================
+10) END-TO-END WORKFLOWS
+============================================================
+10.1 Dentist workflow (high level)
+1) Open the web app (/)
+2) Select Dentist role
+3) Login/Signup
+4) Upload image or capture from camera
+5) Call /analyze with analysis_type=intraoral or periapical
+6) Backend validates image type via classification model
+7) Backend performs YOLO detection and returns results + annotated image URL
+8) Dentist can save patient record:
+   - POST /save-patient (requires session)
+9) Dentist can open compare page and save findings:
+   - POST /save-findings
+   - GET /get-findings/<patient_id>
+   - POST /update-findings-comparisons
+   - POST /update-periapical
+
+10.2 Patient workflow (high level)
+1) Open the web app (/)
+2) Select Patient role
+3) Patient Signup/Login
+4) Run analysis (intraoral/periapical)
+5) Save the analysis to history:
+   - POST /patient/history
+6) View history list:
+   - GET /patient/history
+7) View a single history item:
+   - GET /patient/history/<history_id>
+8) Add comparison images to an analysis record:
+   - POST /patient/history/<history_id>/comparison
+   - DELETE /patient/history/<history_id>/comparison/<comparison_id>
+
+10.3 AI recommendation workflow
+1) After analysis, frontend extracts detections
+2) Frontend calls:
+   - POST /api/ai-recommendation with { detections, analysis_type }
+3) Backend uses Gemini to generate text
+4) Frontend displays the recommendation in the UI
+
+============================================================
+11) API REFERENCE (BACKEND ENDPOINTS)
+============================================================
+Base URL (local): http://localhost:5000
+
+11.1 Health / Utility
+- GET /health
+  - Returns API status
+
+- GET /test-db
+  - Returns counts of collections (debug)
+
+- GET /check-session
+- GET /test-session
+  - Session debug endpoints
+
+11.2 Dentist authentication (session-based)
+File: backend/blueprints/auth.py
+- POST /login
+  Body: { username, password }
+  Returns: { status, role, user }
+
+- POST /signup
+  Body: { email, password, firstname, lastname, clinic, phone }
+
+- POST /logout
+
+- GET /check-auth
+
+- PUT /update-profile (auth required)
+
+- PUT /change-password (auth required)
+
+- DELETE /delete-account (auth required)
+
+11.3 Analysis
+File: backend/blueprints/analysis.py
+- POST /classify-image
+  multipart/form-data: image
+
+- POST /analyze
+  multipart/form-data:
+  - image: file
+  - analysis_type: intraoral | periapical
+  Returns JSON including:
+  - diagnosis
+  - confidence
+  - detections[]
+  - original_image_url
+  - annotated_image_url
+
+- POST /save-image
+  multipart/form-data: image
+  Saves the raw image to UPLOAD_FOLDER
+
+11.4 Dentist patient CRUD
+File: backend/blueprints/patients.py
+(All routes require session via login_required)
+- POST /save-patient
+- POST /update-patient
+- GET /get-patients
+- DELETE /delete-patient/<patient_id>
+
+11.5 Findings (compare-page data)
+File: backend/blueprints/findings.py
+(All routes require session via login_required)
+- POST /save-findings
+- GET /get-findings/<patient_id>
+- POST /update-findings-comparisons
+- POST /update-periapical
+
+11.6 Patient authentication & account
+File: backend/blueprints/patient_auth.py
+- POST /patient/login
+- POST /patient/signup
+- PUT /patient/update-profile
+- PUT /patient/change-password
+
+Patient comparison image endpoints (comparison images stored inside patient_history documents):
+- POST /patient/history/<history_id>/comparison
+- DELETE /patient/history/<history_id>/comparison/<comparison_id>
+
+11.7 Patient history
+File: backend/blueprints/patient_history.py
+(Requires patient_login_required)
+- GET /patient/history
+- POST /patient/history
+- GET /patient/history/<history_id>
+- DELETE /patient/history/<history_id>
+- PUT /patient/history/<history_id>
+
+11.8 AI recommendation (Gemini)
+File: backend/blueprints/ai_recommendation.py
+- POST /api/ai-recommendation
+  Body:
+  {
+    "detections": [{"label": "gingivitis", "confidence": 0.95}],
+    "analysis_type": "intraoral"
+  }
+
+- GET /api/test-models
+  Lists available Gemini models for the configured API key
+
+============================================================
+12) STATIC FILES, UPLOADS, AND ROUTING
+============================================================
+Static frontend:
+- / serves Global Style/index.html
+- /<path:filename> attempts to serve from Global Style first, then from BASE_DIR
+
+Uploads:
+- /uploads/<filename> serves files from UPLOAD_FOLDER
+
+Image assets:
+- /Image/<path:filename> serves files from Image/
+
+============================================================
+13) CONFIGURATION & CUSTOMIZATION
+============================================================
+13.1 Changing MongoDB database
+- Edit backend/config.py:
+  - MONGO_URI
+  - MONGO_DB_NAME
+
+13.2 Changing model weights
+- Place new .pt files into models/
+- Update paths in backend/config.py
+
+13.3 Changing CORS
+- Edit CORS_ORIGINS in backend/config.py
+
+13.4 Security settings
+- Change SECRET_KEY in backend/config.py for production
+- Set SESSION_COOKIE_SECURE=True when using HTTPS
+- Do not hardcode API keys
+
+============================================================
+14) TROUBLESHOOTING
+============================================================
+14.1 "ModuleNotFoundError: ultralytics" or torch errors
+- Install full dependencies:
+  - pip install -r requirements_full.txt
+
+14.2 Database connection unavailable (503)
+- Ensure MongoDB is running
+- Verify backend/config.py MONGO_URI and MONGO_DB_NAME
+
+14.3 Camera not working
+- Browsers require HTTPS or localhost for camera access
+- Use http://localhost:5000 (not an insecure remote origin)
+
+14.4 Gemini recommendation fails
+- Ensure google-generativeai is installed (requirements.txt includes it)
+- Ensure the Generative Language API is enabled in Google Cloud
+- Ensure API key is valid and has quota
+
+============================================================
+END OF DOCUMENT
+============================================================

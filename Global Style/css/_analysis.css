@@ -274,28 +274,38 @@
 }
 
 .btn-apply-filter {
-    background: linear-gradient(135deg, #ffffff, #f0f0f0);
-    color: #2c3e50;
-    border: 2px solid #87CEEB;
+    background: white;
+    color: #4682B4;
+    border: 2px solid #4682B4;
     border-radius: 8px;
     padding: 10px 24px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(135, 206, 235, 0.3);
+    box-shadow: 0 4px 12px rgba(70, 130, 180, 0.3);
+    min-width: 80px;
 }
 
 .btn-apply-filter:hover {
-    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-    border-color: #4682B4;
+    background: #f0f8ff;
+    color: #2F4F4F;
+    border-color: #2F4F4F;
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(135, 206, 235, 0.4);
+    box-shadow: 0 6px 16px rgba(70, 130, 180, 0.4);
+}
+
+/* Specific styling for Periapical Analysis button on analysis page */
+#periapical-analysis-btn {
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 12px;
 }
 
 .btn-periapical-analysis {
-    background: linear-gradient(135deg, #ffffff, #f0f0f0);
-    color: #2c3e50;
+    background: white;
+    color: #4682B4;
+    border: 2px solid #4682B4;
     border: 2px solid #87CEEB;
     border-radius: 8px;
     padding: 10px 24px;
@@ -501,7 +511,6 @@
     justify-content: center;
     margin-top: 12px;
 }
-
 /* Upload page image frame should match compare image frame */
 #upload-page #preview-image { max-height:200px; width:auto; height:auto; object-fit:contain; }
 #upload-page .image-container, #upload-page #preview-container { min-height:200px; display:flex; align-items:center; justify-content:center; }
@@ -539,14 +548,33 @@
     border: 1px solid #e7edf5;
     box-shadow: 0 8px 24px rgba(0,0,0,0.08);
     padding: 16px;
-    overflow-y: auto; /* allow scroll if content grows taller */
-    min-height: 480px; /* match compare card height */
+    overflow-y: auto !important; /* allow scroll if content grows taller */
+    height: 600px; /* fixed height to enable scrolling */
+    max-height: calc(100vh - 120px); /* limit height to enable scrolling */
+}
+
+#analysis-side-card::-webkit-scrollbar {
+    width: 8px;
+}
+
+#analysis-side-card::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+#analysis-side-card::-webkit-scrollbar-thumb {
+    background: #87CEEB;
+    border-radius: 4px;
+}
+
+#analysis-side-card::-webkit-scrollbar-thumb:hover {
+    background: #5fa8d3;
 }
 
 #analysis-side-card .results-actions {
     position: sticky;
     bottom: 0;
-    background: #ffffff;
+    background: transparent;
     padding-top: 8px;
     margin-top: 8px;
 }
@@ -765,72 +793,6 @@ body {
 .logo {
     max-width: 400px;
     height: auto;
-    position: relative;
-    background: transparent;
-    mix-blend-mode: normal;
-    filter: drop-shadow(0 0 14px rgba(0,238,255,0.35));
-    transition: filter 0.3s;
-    overflow: visible;
-    animation: logoPulseGlow 2.5s ease-in-out infinite;
-}
-@keyframes logoPulseGlow {
-    0%, 100% { filter: drop-shadow(0 0 14px rgba(0,238,255,0.35)); }
-    50% { filter: drop-shadow(0 0 32px rgba(0,238,255,0.55)); }
-}
-
-/* Animated outline tracing and then glow on the logo */
-.logo::before {
-    content: '';
-    position: absolute;
-    top: -8px; left: -8px; right: -8px; bottom: -8px;
-    border-radius: 20px;
-    border: 3px solid transparent;
-    pointer-events: none;
-    z-index: 2;
-    background: none;
-    animation: logoOutlineTrace 2.2s linear 1, logoOutlineGlow 1.2s ease-in-out 2.2s infinite;
-    animation-fill-mode: forwards;
-}
-@keyframes logoOutlineTrace {
-    0% {
-        border-color: transparent;
-    }
-    10% {
-        border-top-color: #fff;
-    }
-    35% {
-        border-top-color: #fff;
-        border-right-color: #fff;
-    }
-    60% {
-        border-top-color: #fff;
-        border-right-color: #fff;
-        border-bottom-color: #fff;
-    }
-    85% {
-        border-top-color: #fff;
-        border-right-color: #fff;
-        border-bottom-color: #fff;
-        border-left-color: #fff;
-    }
-    100% {
-        border-color: #fff;
-    }
-}
-@keyframes logoOutlineGlow {
-    0%, 100% {
-        box-shadow: 0 0 10px 2px rgba(255,255,255,0.25);
-    }
-    50% {
-        box-shadow: 0 0 24px 6px rgba(255,255,255,0.45);
-    }
-}
-
-/* Remove border and shine from container */
-.logo-container::before,
-.logo-container::after {
-    display: none !important;
-    content: none !important;
 }
 
 .logo::after {
@@ -898,7 +860,6 @@ body {
 .auth-logo {
     max-width: 120px;
     height: auto;
-    filter: drop-shadow(0 0 8px rgba(135, 206, 235, 0.3));
 }
 
 .auth-header h1 {
