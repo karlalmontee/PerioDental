@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PerioDental</title>
-    <link rel="icon" type="image/png" href="Image/PerioDental_transparent.png">
     <!-- Modular CSS System -->
     <link rel="stylesheet" href="css/main.css?v=20251125130500">
     <link rel="stylesheet" href="css/ai_recommendation.css?v=20251210124100">
@@ -83,26 +82,6 @@
     </style>
 </head>
 <body>
-    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
-        <symbol id="icon-users" viewBox="0 0 24 24">
-            <path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.67 0-8 1.34-8 4v2h10v-2c0-2.66-5.33-4-8-4zm8 0c-.29 0-.62.02-.97.05C16.38 15 19 16.34 19 18v2h5v-2c0-2.66-5.33-4-8-4z"/>
-        </symbol>
-        <symbol id="icon-checkup" viewBox="0 0 24 24">
-            <path d="M12 2a5 5 0 00-5 5v5a5 5 0 1010 0V7a5 5 0 00-5-5zm-1 7h2v2h2v2h-2v2h-2v-2H9v-2h2V9z"/>
-        </symbol>
-        <symbol id="icon-warning" viewBox="0 0 24 24">
-            <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
-        </symbol>
-        <symbol id="icon-target" viewBox="0 0 24 24">
-            <path d="M12 2v2a8 8 0 018 8h2A10 10 0 0012 2zm0 4a6 6 0 016 6h-2a4 4 0 00-4-4V6zm0 4a2 2 0 012 2h-2v2a2 2 0 01-2-2h2zM4 12A8 8 0 0012 20v2A10 10 0 012 12h2z"/>
-        </symbol>
-        <symbol id="icon-pie" viewBox="0 0 24 24">
-            <path d="M11 2v10H1A10 10 0 0011 2zm2 0a10 10 0 019.95 9H13V2zm-1 12v8a10 10 0 01-9.95-8H12z"/>
-        </symbol>
-        <symbol id="icon-clipboard" viewBox="0 0 24 24">
-            <path d="M9 2h6v2h3a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h3V2zm0 6h6V6H9v2zm0 4h8v-2H9v2zm0 4h8v-2H9v2z"/>
-        </symbol>
-    </svg>
     <!-- Loading overlay to prevent flash -->
     <div id="initial-loader" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #0b1e3a, #102a4a); z-index: 9999; display: flex; align-items: center; justify-content: center;">
         <div style="text-align: center; color: white;">
@@ -159,15 +138,7 @@
                     </div>
                     <div class="form-group">
                         <label for="login-password">Password</label>
-                        <div class="password-input-container">
-                            <input type="password" id="login-password" name="password" required>
-                            <button type="button" class="password-toggle" onclick="togglePassword('login-password', this)">
-                                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                            </button>
-                        </div>
+                        <input type="password" id="login-password" name="password" required>
                     </div>
                     <div class="auth-bottom-actions">
                         <button type="submit" class="submit-button">Login</button>
@@ -202,28 +173,12 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="signup-password">Password</label>
-                            <div class="password-input-container">
-                                <input type="password" id="signup-password" name="password" required minlength="8">
-                                <button type="button" class="password-toggle" onclick="togglePassword('signup-password', this)">
-                                    <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                        <circle cx="12" cy="12" r="3"></circle>
-                                    </svg>
-                                </button>
-                            </div>
+                            <input type="password" id="signup-password" name="password" required minlength="8">
                             <small style="color: #6c757d; font-size: 12px; margin-top: 4px; display: block;">Minimum 8 characters</small>
                         </div>
                         <div class="form-group">
                             <label for="signup-confirm-password">Confirm Password</label>
-                            <div class="password-input-container">
-                                <input type="password" id="signup-confirm-password" name="confirm_password" required minlength="8">
-                                <button type="button" class="password-toggle" onclick="togglePassword('signup-confirm-password', this)">
-                                    <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                        <circle cx="12" cy="12" r="3"></circle>
-                                    </svg>
-                                </button>
-                            </div>
+                            <input type="password" id="signup-confirm-password" name="confirm_password" required minlength="8">
                         </div>
                     </div>
                     <div class="auth-bottom-actions">
@@ -257,15 +212,7 @@
                 </div>
                 <div class="form-group">
                     <label for="patient-login-password">Password</label>
-                    <div class="password-input-container">
-                        <input type="password" id="patient-login-password" name="password" required>
-                        <button type="button" class="password-toggle" onclick="togglePassword('patient-login-password', this)">
-                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
-                        </button>
-                    </div>
+                    <input type="password" id="patient-login-password" name="password" required>
                 </div>
                 <div class="auth-bottom-actions">
                     <button type="submit" class="submit-button">Login</button>
@@ -300,11 +247,11 @@
                     </div>
                     <div class="form-group">
                         <label for="patient-signup-gender">Gender</label>
-                        <select id="patient-signup-gender" name="gender" required style="width: 100%; padding: 8px 10px; border: 1px solid rgba(135, 206, 235, 0.3); border-radius: 6px; font-size: 13px; background: rgba(255,255,255,0.05); color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; box-sizing: border-box; min-height: 35px;">
-                            <option value="" style="background: #0e2242; color: #ffffff;">Select Gender</option>
-                            <option value="Male" style="background: #0e2242; color: #ffffff;">Male</option>
-                            <option value="Female" style="background: #0e2242; color: #ffffff;">Female</option>
-                            <option value="Other" style="background: #0e2242; color: #ffffff;">Other</option>
+                        <select id="patient-signup-gender" name="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
                         </select>
                     </div>
                 </div>
@@ -315,28 +262,12 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="patient-signup-password">Password</label>
-                        <div class="password-input-container">
-                            <input type="password" id="patient-signup-password" name="password" required minlength="8">
-                            <button type="button" class="password-toggle" onclick="togglePassword('patient-signup-password', this)">
-                                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                            </button>
-                        </div>
+                        <input type="password" id="patient-signup-password" name="password" required minlength="8">
                         <small style="color: #6c757d; font-size: 12px; margin-top: 4px; display: block;">Minimum 8 characters</small>
                     </div>
                     <div class="form-group">
                         <label for="patient-signup-confirm-password">Confirm Password</label>
-                        <div class="password-input-container">
-                            <input type="password" id="patient-signup-confirm-password" name="confirm_password" required minlength="8">
-                            <button type="button" class="password-toggle" onclick="togglePassword('patient-signup-confirm-password', this)">
-                                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                            </button>
-                        </div>
+                        <input type="password" id="patient-signup-confirm-password" name="confirm_password" required minlength="8">
                     </div>
                 </div>
                 <div class="auth-bottom-actions">
@@ -389,7 +320,6 @@
                 </div>
                 <div class="upload-checkup-content">
                     <div class="upload-checkup-card">
-                        <div class="upload-icon-large">🩺</div>
                         <h3>Start New Analysis</h3>
                         <p>Choose the type of X-ray analysis</p>
                         <div class="analysis-type-buttons">
@@ -495,39 +425,15 @@
                         <form id="patient-change-password-form" class="settings-form">
                             <div class="form-group">
                                 <label for="patient-current-password">Current Password</label>
-                                <div class="password-input-container">
-                                    <input type="password" id="patient-current-password" name="current_password" required>
-                                    <button type="button" class="password-toggle" onclick="togglePassword('patient-current-password', this)">
-                                        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                            <circle cx="12" cy="12" r="3"></circle>
-                                        </svg>
-                                    </button>
-                                </div>
+                                <input type="password" id="patient-current-password" name="current_password" required>
                             </div>
                             <div class="form-group">
                                 <label for="patient-new-password">New Password</label>
-                                <div class="password-input-container">
-                                    <input type="password" id="patient-new-password" name="new_password" required minlength="8">
-                                    <button type="button" class="password-toggle" onclick="togglePassword('patient-new-password', this)">
-                                        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                            <circle cx="12" cy="12" r="3"></circle>
-                                        </svg>
-                                    </button>
-                                </div>
+                                <input type="password" id="patient-new-password" name="new_password" required minlength="8">
                             </div>
                             <div class="form-group">
                                 <label for="patient-confirm-new-password">Confirm New Password</label>
-                                <div class="password-input-container">
-                                    <input type="password" id="patient-confirm-new-password" name="confirm_new_password" required minlength="8">
-                                    <button type="button" class="password-toggle" onclick="togglePassword('patient-confirm-new-password', this)">
-                                        <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                            <circle cx="12" cy="12" r="3"></circle>
-                                        </svg>
-                                    </button>
-                                </div>
+                                <input type="password" id="patient-confirm-new-password" name="confirm_new_password" required minlength="8">
                             </div>
                             <div class="settings-actions">
                                 <button type="submit" class="btn-update-profile">Change Password</button>
@@ -592,7 +498,6 @@
                     <div class="left-card">
                         <div class="upload-section">
                             <div class="upload-box" onclick="document.getElementById('file-input').click()">
-                                <div class="upload-icon">📁</div>
                                 <p>Click to upload image or drag and drop</p>
                                 <input type="file" id="file-input" accept="image/*" style="display: none;">
                             </div>
@@ -619,10 +524,7 @@
                         <div class="camera-stage">
                             <video id="camera-video" autoplay playsinline class="camera-frame" style="display: none;"></video>
                             <div class="camera-placeholder" id="camera-placeholder" onclick="startCamera()">
-                                <div class="camera-placeholder-inner">
-                                    <div class="camera-icon">📷</div>
-                                    <p>Click to start camera</p>
-                                </div>
+                                <p>Click to start camera</p>
                             </div>
                             <div id="camera-preview" class="image-preview" style="display: none;">
                                 <img id="captured-image" src="" alt="Captured Image">
@@ -676,8 +578,8 @@
                                 <span class="nav-arrow">▼</span>
                             </a>
                             <ul class="submenu">
-                                <li><a href="#" onclick="showDashboardSection('add-patient')">➕ Add Patient</a></li>
-                                <li><a href="#" onclick="showDashboardSection('patient-list')">📄 View Patient List</a></li>
+                                <li><a href="#" onclick="showDashboardSection('add-patient')">Add Patient</a></li>
+                                <li><a href="#" onclick="showDashboardSection('patient-list')">View Patient List</a></li>
                             </ul>
                         </li>
                         <li class="nav-item">
@@ -709,21 +611,18 @@
                     <div class="section-panel kpi-section">
                         <div class="kpi-grid">
                         <div class="kpi-card">
-                            <div class="kpi-icon"><svg width="24" height="24"><use href="#icon-users"/></svg></div>
                             <div class="kpi-content">
                                 <h3>Total Patients</h3>
                                 <div class="kpi-value"></div>
                             </div>
                         </div>
                         <div class="kpi-card">
-                            <div class="kpi-icon"><svg width="24" height="24"><use href="#icon-warning"/></svg></div>
                             <div class="kpi-content">
                                 <h3>Periodontitis Cases</h3>
                                 <div class="kpi-value"></div>
                             </div>
                         </div>
                         <div class="kpi-card">
-                            <div class="kpi-icon"><svg width="24" height="24"><use href="#icon-target"/></svg></div>
                             <div class="kpi-content">
                                 <h3>Avg AI Confidence</h3>
                                 <div class="kpi-value"></div>
@@ -737,9 +636,6 @@
                         <div class="chart-card">
                             <div class="chart-header">
                                 <h3>Diagnosis Distribution</h3>
-                                <div class="chart-actions">
-                                    <button class="chart-btn"><svg width="16" height="16"><use href="#icon-pie"/></svg></button>
-                                </div>
                             </div>
                             <div class="chart-container">
                                 <canvas id="diagnosisChart" width="400" height="350"></canvas>
@@ -748,9 +644,6 @@
                         <div class="chart-card">
                             <div class="chart-header">
                                 <h3>Your Activities</h3>
-                                <div class="chart-actions">
-                                    <button class="chart-btn"><svg width="16" height="16"><use href="#icon-clipboard"/></svg></button>
-                                </div>
                             </div>
                             <div class="activity-list"></div>
                         </div>
@@ -767,11 +660,9 @@
                             <div class="pm-card-header">Patient Management</div>
                             <div class="pm-card-body">
                                 <button class="pm-tile add" onclick="showDashboardSection('add-patient')">
-                                    <div class="pm-icon">+</div>
                                     <div class="pm-title">Add New Patient</div>
                                 </button>
                                 <button class="pm-tile list" onclick="showDashboardSection('patient-list')">
-                                    <div class="pm-icon">≡</div>
                                     <div class="pm-title">View Patient List</div>
                                 </button>
                             </div>
@@ -852,7 +743,6 @@
                     </div>
                     <div class="upload-checkup-content">
                         <div class="upload-checkup-card">
-                            <div class="upload-icon-large">🩺</div>
                             <h3>Start New Analysis</h3>
                             <p>Choose the type of X-ray analysis</p>
                             <div class="analysis-type-buttons">
@@ -1008,39 +898,15 @@
                             <form id="change-password-form" class="settings-form">
                                 <div class="form-group">
                                     <label for="current-password">Current Password</label>
-                                    <div class="password-input-container">
-                                        <input type="password" id="current-password" name="current_password" required>
-                                        <button type="button" class="password-toggle" onclick="togglePassword('current-password', this)">
-                                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                                <circle cx="12" cy="12" r="3"></circle>
-                                            </svg>
-                                        </button>
-                                    </div>
+                                    <input type="password" id="current-password" name="current_password" required>
                                 </div>
                                 <div class="form-group">
                                     <label for="new-password">New Password</label>
-                                    <div class="password-input-container">
-                                        <input type="password" id="new-password" name="new_password" required minlength="8">
-                                        <button type="button" class="password-toggle" onclick="togglePassword('new-password', this)">
-                                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                                <circle cx="12" cy="12" r="3"></circle>
-                                            </svg>
-                                        </button>
-                                    </div>
+                                    <input type="password" id="new-password" name="new_password" required minlength="8">
                                 </div>
                                 <div class="form-group">
                                     <label for="confirm-new-password">Confirm New Password</label>
-                                    <div class="password-input-container">
-                                        <input type="password" id="confirm-new-password" name="confirm_new_password" required minlength="8">
-                                        <button type="button" class="password-toggle" onclick="togglePassword('confirm-new-password', this)">
-                                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                                <circle cx="12" cy="12" r="3"></circle>
-                                            </svg>
-                                        </button>
-                                    </div>
+                                    <input type="password" id="confirm-new-password" name="confirm_new_password" required minlength="8">
                                 </div>
                                 <div class="settings-actions">
                                     <button type="submit" class="btn-update-profile">Change Password</button>
@@ -1092,7 +958,7 @@
     <div id="camera-diagnostic-modal" class="modal-overlay" style="display:none;">
         <div class="modal-content" style="max-width: 700px;">
             <div class="modal-header">
-                <h3>🔍 Camera Diagnostic</h3>
+                <h3>Camera Diagnostic</h3>
             </div>
             <div class="modal-body" id="diagnostic-results" style="max-height: 500px; overflow-y: auto; font-family: monospace; font-size: 13px; line-height: 1.6;">
                 <p>Running diagnostics...</p>
@@ -1122,7 +988,7 @@
     <div id="gingivitis-warning-modal" class="modal-overlay" style="display:none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>⚠️ Gingivitis Detected!</h3>
+                <h3>Gingivitis Detected!</h3>
             </div>
             <div class="modal-body">
                 <p>To continue your assessment, please upload a periapical X-ray so we can check for signs of periodontitis.</p>
@@ -1138,7 +1004,7 @@
     <div id="back-confirmation-modal" class="modal-overlay" style="display:none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>⚠️ Confirm Navigation</h3>
+                <h3>Confirm Navigation</h3>
             </div>
             <div class="modal-body">
                 <p>Are you sure you want to go back? Your current analysis will not be saved.</p>
@@ -1154,7 +1020,7 @@
     <div id="periapical-warning-modal" class="modal-overlay" style="display:none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>⚠️ No Periapical Analysis</h3>
+                <h3>No Periapical Analysis</h3>
             </div>
             <div class="modal-body">
                 <p>No periapical X-ray has been uploaded. Do you want to proceed without periapical analysis?</p>
@@ -1184,7 +1050,6 @@
                     <div class="left-card">
                         <div class="upload-section">
                             <div class="upload-box" onclick="document.getElementById('periapical-file-input').click()">
-                                <div class="upload-icon">📁</div>
                                 <p>Click to upload image or drag and drop</p>
                                 <input type="file" id="periapical-file-input" accept="image/*" style="display: none;">
                             </div>
@@ -1211,10 +1076,7 @@
                         <div class="camera-stage">
                             <video id="periapical-camera-video" autoplay playsinline class="camera-frame" style="display: none;"></video>
                             <div class="camera-placeholder" id="periapical-camera-placeholder" onclick="startPeriapicalCamera()">
-                                <div class="camera-placeholder-inner">
-                                    <div class="camera-icon">📷</div>
-                                    <p>Click to start camera</p>
-                                </div>
+                                <p>Click to start camera</p>
                             </div>
                             <div id="periapical-camera-preview" class="image-preview" style="display: none;">
                                 <img id="periapical-captured-image" src="" alt="Captured Image">
@@ -1314,7 +1176,6 @@
                 <!-- Upload tab -->
                 <div id="compare-upload-tab" class="compare-tab-content">
                     <div class="upload-box" id="compare-dropzone">
-                        <div class="upload-icon">📁</div>
                         <p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p>
                         <p style="font-size: 13px; color: #999; margin: 0;">PNG, JPG up to 16MB</p>
                     </div>
@@ -1330,10 +1191,7 @@
                     <div class="camera-stage">
                         <video id="compare-camera-video" autoplay playsinline class="camera-frame" style="display: none;"></video>
                         <div class="camera-placeholder" id="compare-camera-placeholder" onclick="startCompareCamera()">
-                            <div class="camera-placeholder-inner">
-                                <div class="camera-icon">📷</div>
-                                <p>Click to start camera</p>
-                            </div>
+                            <p>Click to start camera</p>
                         </div>
                         <div id="compare-camera-preview" class="image-preview" style="display: none;">
                             <img id="compare-captured-image" src="" alt="Captured Image">
@@ -1466,7 +1324,7 @@
         if (target.id === 'patient-discard-btn' || (target.tagName === 'BUTTON' && target.textContent.trim() === 'Discard' && target.closest('#patient-upload-card, #patient-upload-actions'))) {
             e.preventDefault();
             var dropzone = document.getElementById('patient-compare-dropzone');
-            if (dropzone) dropzone.innerHTML = '<div class="upload-icon">📁</div><p style="margin:8px 0 4px 0;font-weight:500;">Click to upload image or drag and drop</p><p style="font-size:13px;color:#999;margin:0;">PNG, JPG up to 16MB</p>';
+            if (dropzone) dropzone.innerHTML = '<p style="margin:8px 0 4px 0;font-weight:500;">Click to upload image or drag and drop</p><p style="font-size:13px;color:#999;margin:0;">PNG, JPG up to 16MB</p>';
             var actions = document.getElementById('patient-upload-actions');
             if (actions) actions.style.display = 'none';
             var input = document.getElementById('history-comparison-upload');

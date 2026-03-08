@@ -642,19 +642,6 @@
 .pm-tile.add { background: #e1f3ff; }
 .pm-tile.list { background: #eef2f6; }
 
-.pm-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    color: #2a6f97;
-    background: #ffffff;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-}
-
 .pm-title {
     font-weight: 700;
     color: #2c3e50;
@@ -1057,7 +1044,6 @@ body {
     border-radius: 50px;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     letter-spacing: 0.5px;
     text-transform: uppercase;
@@ -1376,18 +1362,6 @@ body {
     box-shadow: 0 6px 22px rgba(0, 0, 0, 0.24);
 }
 
-.kpi-icon {
-    font-size: 28px;
-    width: 56px;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #eef7fb;
-    border-radius: 12px;
-    color: #5aa9c9;
-}
-
 .kpi-content h3 {
     margin: 0 0 8px 0;
     font-size: 14px;
@@ -1493,19 +1467,6 @@ body {
     border-bottom: none;
 }
 
-.activity-icon {
-    font-size: 18px;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #eef7fb;
-    color: #5aa9c9;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
 .activity-content {
     flex: 1;
 }
@@ -1536,28 +1497,23 @@ body {
 }
 
 /* Activity color variants */
-.activity-success .activity-icon {
-    background: #d4edda;
+.activity-success {
     color: #28a745;
 }
 
-.activity-info .activity-icon {
-    background: #d1ecf1;
+.activity-info {
     color: #17a2b8;
 }
 
-.activity-danger .activity-icon {
-    background: #f8d7da;
+.activity-danger {
     color: #dc3545;
 }
 
-.activity-primary .activity-icon {
-    background: #cfe2ff;
+.activity-primary {
     color: #0d6efd;
 }
 
-.activity-warning .activity-icon {
-    background: #fff3cd;
+.activity-warning {
     color: #ffc107;
 }
 
@@ -1823,12 +1779,6 @@ body {
     border: 1px solid #e9ecef;
     max-width: 500px;
     width: 100%;
-}
-
-.upload-icon-large {
-    font-size: 64px;
-    margin-bottom: 24px;
-    color: #87CEEB;
 }
 
 .upload-checkup-card h3 {
@@ -2446,11 +2396,6 @@ body {
     text-align: center;
 }
 
-.camera-placeholder-inner .camera-icon {
-    font-size: 48px;
-    margin-bottom: 0;
-}
-
 .camera-placeholder-inner p {
     margin: 0;
     font-size: 18px;
@@ -2465,7 +2410,6 @@ body {
     max-height: 280px;
     width: auto;
     height: auto;
-    object-fit: contain;
 }
 
 #compare-camera-preview {

@@ -805,7 +805,7 @@ function restoreSavedComparisons() {
                 <button class="tab-button" onclick="switchDynamicTab('${cardId}', 'camera')">OPEN CAMERA</button>
             </div>
             <div class="compare-tab-content" data-tab="upload" data-card="${cardId}" style="display: none;">
-                <div class="upload-box" data-dropzone="${cardId}"><div class="upload-icon">📁</div><p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p><p style="font-size: 13px; color: #999; margin: 0;">PNG, JPG up to 16MB</p></div>
+                <div class="upload-box" data-dropzone="${cardId}"><p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p><p style="font-size: 13px; color: #999; margin: 0;">PNG, JPG up to 16MB</p></div>
                 <input type="file" accept="image/*" style="display:none;" data-file="${cardId}" />
                 <div class="action-buttons" data-actions="${cardId}" style="display: none; margin-top: 12px;">
                     <button class="btn-primary" type="button" onclick="saveDynamicCardComparison('${cardId}')">Save</button>
@@ -813,7 +813,7 @@ function restoreSavedComparisons() {
                 </div>
             </div>
             <div class="compare-tab-content" data-tab="camera" data-card="${cardId}" style="display: none;">
-                <div class="camera-stage"><video autoplay playsinline class="camera-frame" style="display: none;" data-video="${cardId}"></video><div class="camera-placeholder" data-placeholder="${cardId}" onclick="startDynamicCamera('${cardId}')"><div class="camera-placeholder-inner"><div class="camera-icon">📷</div><p>Click to start camera</p></div></div><div class="image-preview" style="display: none;" data-camera-preview="${cardId}"><img src="" alt="Captured Image" data-captured-img="${cardId}"></div></div>
+                <div class="camera-stage"><video autoplay playsinline class="camera-frame" style="display: none;" data-video="${cardId}"></video><div class="camera-placeholder" data-placeholder="${cardId}" onclick="startDynamicCamera('${cardId}')"><div class="camera-placeholder-inner"><p>Click to start camera</p></div></div><div class="image-preview" style="display: none;" data-camera-preview="${cardId}"><img src="" alt="Captured Image" data-captured-img="${cardId}"></div></div>
                 <div class="action-buttons" data-camera-actions="${cardId}" style="display: none;">
                     <button class="btn-secondary" data-capture-btn="${cardId}" onclick="captureDynamicPhoto('${cardId}')">Capture</button>
                     <button class="btn-primary" style="display: none;" data-save-camera-btn="${cardId}" onclick="saveDynamicCardComparison('${cardId}')">Save</button>
@@ -854,7 +854,7 @@ function createNewComparisonCard() {
             <button class="tab-button" onclick="switchDynamicTab('${cardId}', 'camera')">OPEN CAMERA</button>
         </div>
         <div class="compare-tab-content" data-tab="upload" data-card="${cardId}">
-            <div class="upload-box" data-dropzone="${cardId}"><div class="upload-icon">📁</div><p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p><p style="font-size: 13px; color: #999; margin: 0;">PNG, JPG up to 16MB</p></div>
+            <div class="upload-box" data-dropzone="${cardId}"><p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p><p style="font-size: 13px; color: #999; margin: 0;">PNG, JPG up to 16MB</p></div>
             <input type="file" accept="image/*" style="display:none;" data-file="${cardId}" />
             <div class="action-buttons" data-actions="${cardId}" style="display: none; margin-top: 12px;">
                 <button class="btn-primary" type="button" onclick="saveDynamicCardComparison('${cardId}')">Save</button>

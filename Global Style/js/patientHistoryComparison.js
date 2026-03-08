@@ -532,8 +532,7 @@ function buildHistoryComparisonHTML(item) {
                     
                     <div id="patient-upload-tab" class="compare-tab-content">
                         <div class="upload-box" id="patient-compare-dropzone" onclick="document.getElementById('history-comparison-upload').click()">
-                            <div class="upload-icon">📁</div>
-                            <p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p>
+                                            <p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p>
                             <p style="font-size: 13px; color: #999; margin: 0;">PNG, JPG up to 16MB</p>
                         </div>
                         <input id="history-comparison-upload" type="file" accept="image/*" style="display:none;" />
@@ -547,8 +546,7 @@ function buildHistoryComparisonHTML(item) {
                         <div class="camera-stage" style="position: relative; width: 100%; height: 280px; background: #000; border-radius: 8px; overflow: hidden;">
                             <div class="camera-placeholder" id="patient-camera-placeholder" onclick="startPatientComparisonCamera()" style="cursor: pointer; display: flex; align-items: center; justify-content: center; height: 100%; color: white;">
                                 <div class="camera-placeholder-inner">
-                                    <div class="camera-icon">📷</div>
-                                    <p>Click to start camera</p>
+                                                <p>Click to start camera</p>
                                 </div>
                             </div>
                             <video id="patient-comparison-video" autoplay playsinline style="display: none; width: 100%; height: 100%; object-fit: cover;"></video>
@@ -833,7 +831,6 @@ function discardPatientComparison() {
     const dropzone = document.getElementById('patient-compare-dropzone');
     if (dropzone) {
         dropzone.innerHTML = `
-            <div class="upload-icon">📁</div>
             <p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p>
             <p style="font-size: 13px; color: #999; margin: 0;">PNG, JPG up to 16MB</p>
         `;
@@ -908,8 +905,7 @@ function createNewPatientUploadCard() {
         
         <div id="patient-upload-tab" class="compare-tab-content">
             <div class="upload-box" id="patient-compare-dropzone" onclick="document.getElementById('history-comparison-upload').click()">
-                <div class="upload-icon">📁</div>
-                <p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p>
+                    <p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p>
                 <p style="font-size: 13px; color: #999; margin: 0;">PNG, JPG up to 16MB</p>
             </div>
             <input id="history-comparison-upload" type="file" accept="image/*" style="display:none;" />
@@ -923,7 +919,6 @@ function createNewPatientUploadCard() {
             <div class="camera-stage" style="position: relative; width: 100%; height: 280px; background: #000; border-radius: 8px; overflow: hidden;">
                 <div class="camera-placeholder" id="patient-camera-placeholder" onclick="startPatientComparisonCamera()" style="cursor: pointer; display: flex; align-items: center; justify-content: center; height: 100%; color: white;">
                     <div class="camera-placeholder-inner">
-                        <div class="camera-icon">📷</div>
                         <p>Click to start camera</p>
                     </div>
                 </div>
@@ -955,7 +950,6 @@ function discardPatientComparisonImage() {
     const dropzone = document.getElementById('patient-compare-dropzone');
     if (dropzone) {
         dropzone.innerHTML = `
-            <div class="upload-icon">📁</div>
             <p style="margin: 8px 0 4px 0; font-weight: 500;">Click to upload image or drag and drop</p>
             <p style="font-size: 13px; color: #999; margin: 0;">PNG, JPG up to 16MB</p>
         `;

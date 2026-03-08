@@ -23,7 +23,7 @@ MONGO_DB_NAME = 'PerioDental_db'
 MONGO_TIMEOUT = 5000
 
 # Model paths
-INTRAORAL_MODEL_PATH = os.path.join(BASE_DIR, "models", "First_Training_YoloV8m_Intraoral.pt")
+INTRAORAL_MODEL_PATH = os.path.join(BASE_DIR, "models", "Latest_Finetune.pt")
 PERIAPICAL_MODEL_PATH = os.path.join(BASE_DIR, "models", "FineTune_MyPeriapical.pt")
 CLASSIFICATION_MODEL_PATH = os.path.join(BASE_DIR, "models", "YoloV8n-cls_Classification.pt")
 
