@@ -61,7 +61,7 @@ PerioDental is a web-based application designed to assist dental professionals i
 - **AI/ML:** YOLOv8 (Ultralytics), PyTorch
 - **AI Recommendations:** Google Gemini API
 - **Frontend:** HTML, CSS, JavaScript
-- **Database:** SQLite / SQL
+- **Database:** MongoDB Database
 - **Architecture:** Flask Blueprints, Factory Pattern, RESTful API
 
 ## Authors
